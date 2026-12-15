@@ -7,18 +7,24 @@ export function StoreProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [packages, setPackages] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [packagesLoading, setPackagesLoading] = useState(true);
   const [error, setError] = useState('');
+  const [packagesError, setPackagesError] = useState('');
   const [cart, setCart] = useState(readCart);
   const [cartOpen, setCartOpen] = useState(false);
   const [notice, setNotice] = useState('');
 
   const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [catalog, sets] = await Promise.all([api('/catalog'), api('/packages')]);
-      setProducts(catalog.items || []); setPackages(sets.items || []); setError('');
-    } catch (err) { setError(err.message || 'The collection could not be loaded.'); }
-    finally { setLoading(false); }
+    setLoading(true); setPackagesLoading(true); setError(''); setPackagesError('');
+    const catalogLoad = api('/catalog')
+      .then(catalog => { setProducts(catalog.items || []); setError(''); })
+      .catch(err => setError(err.message || 'The product collection could not be loaded.'))
+      .finally(() => setLoading(false));
+    const packageLoad = api('/packages')
+      .then(sets => { setPackages(sets.items || []); setPackagesError(''); })
+      .catch(err => setPackagesError(err.message || 'Packages could not be loaded.'))
+      .finally(() => setPackagesLoading(false));
+    await Promise.all([catalogLoad, packageLoad]);
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
   useEffect(() => { try { localStorage.setItem('ahf_cart', JSON.stringify(cart)); } catch {} window.dispatchEvent(new Event('ahf:cart-changed')); }, [cart]);
@@ -41,7 +47,7 @@ export function StoreProvider({ children }) {
   }), []);
   const rows = useMemo(() => cartRows(cart, products), [cart, products]);
   const count = rows.reduce((sum, item) => sum + item.qty, 0);
-  return <StoreContext.Provider value={{ products, packages, loading, error, refresh, cart, rows, count, cartOpen, setCartOpen, notice, setNotice, add, change, remove, addPackage }}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={{ products, packages, loading, packagesLoading, error, packagesError, refresh, cart, rows, count, cartOpen, setCartOpen, notice, setNotice, add, change, remove, addPackage, clearCart: () => setCart([]) }}>{children}</StoreContext.Provider>;
 }
 
 export function useStore() { return useContext(StoreContext); }

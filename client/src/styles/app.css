@@ -8,6 +8,7 @@ button.text-link{border:0;background:none;padding:0;font:inherit;cursor:pointer}
 .guide-modal .guide-photo{min-height:260px}
 .guide-modal .guide-detail-layout{align-items:stretch}
 .guide-modal .guide-detail-copy{min-width:0}
+.guide-modal .detail-description{white-space:pre-line}
 .staff-page .staff-login .notice{min-height:22px}
 .staff-page .staff-card input,.staff-page .staff-card textarea,.staff-page .staff-card select{width:100%}
 .staff-page .staff-card .check-label input{width:20px}

@@ -1,12 +1,12 @@
 # Abigail Hair Food — MERN migration
 
-A working React + Express + MongoDB project reconstructed from the public storefront at [abigail-hair-food-store.pages.dev](https://abigail-hair-food-store.pages.dev/). The private GitHub repository and its Git history were not accessible, so this is a standalone migration of the recoverable public site, not a Git patch against the original repository. No original backend, credentials, database records, or private files were recovered.
+A working React + Express + MongoDB project reconstructed from the public storefront at [abigail-hair-food-store.pages.dev](https://abigail-hair-food-store.pages.dev/). At the time of the migration, the original private source and Git history were unavailable, so this is a standalone migration of the recoverable public site rather than a patch against that source. No original backend, credentials, database records, or private files were recovered.
 
 ## Stack
 
-- **React 18 + Vite:** home, shop, product guides, contact, bag/order enquiry, and staff workspace; English/Amharic toggle and responsive layout.
-- **Node.js + Express:** `/api` endpoints, input validation, staff authentication, HTTP-only sessions, rate limiting, and static hosting for the built client.
-- **MongoDB + Mongoose:** products, packages, materials, staff accounts, and sessions. The public catalog and packages are seeded from the deployed site. Sample materials are opt-in.
+- **React 18 + Vite:** home, shop, product guides, contact, customer order/payment pages, and staff workspace; English/Amharic toggle and responsive layout.
+- **Node.js + Express:** `/api` endpoints, input validation, staff authentication, HTTP-only sessions, rate limiting, private proof uploads, and static hosting for the built client.
+- **MongoDB + Mongoose:** products, packages, materials, orders, payment records, staff accounts, sessions, and private payment proofs in GridFS. The current product descriptions, supplied prices, use directions, and package contents are seeded from the shop-provided catalog. Two oil prices are shown without a confirmed currency; the other four supplied prices are listed in ETB. Sample materials are opt-in.
 - The recovered public CSS, translations, and two product photos are included. Google Fonts are self-hosted with their OFL licenses. The original browser-only demo adapter and its public demo password hash are **not** included.
 
 ## Run locally
@@ -21,10 +21,23 @@ npm run dev
 
 - Frontend: `http://localhost:3000`
 - API: `http://localhost:4000/api`
-- Without `MONGODB_URI`, development uses an explicitly labeled **in-memory** store. It resets when the API stops; it is not a production database.
-- Set `MONGODB_URI` to a local MongoDB instance or MongoDB Atlas for persistent data. The initial catalog is seeded automatically once. To seed manually: `npm run seed`. Optional local MongoDB: `docker compose up -d mongo` (data is kept in a named volume).
+- Without `MONGODB_URI`, development uses an explicitly labeled **in-memory** store, including orders and payment files. It resets when the API stops; it is not a production database. Production requires MongoDB; proof files are stored privately in GridFS and served only to staff.
+- Set `MONGODB_URI` to a local MongoDB instance or MongoDB Atlas for persistent data. The catalog is seeded automatically; a one-time catalog v2 migration refreshes the supplied product copy and packages while preserving stock counts and staff-enabled settings, except that the retained legacy Hair Butter record is hidden for staff review. To seed manually: `npm run seed`. Optional local MongoDB: `docker compose up -d mongo` (data is kept in a named volume).
 - To enable staff access, set `STAFF_USERNAME`, `STAFF_PASSWORD`, and a strong `SESSION_SECRET` in `.env`. For production, passwords must be at least 12 characters and the session secret at least 32. An existing staff account is never overwritten by seeding. Run `npm run staff:create` to provision it explicitly.
 - `SEED_SAMPLE_MATERIALS=true` adds the five clearly labeled sample materials from the public demo. It is off by default.
+
+## Orders and payment proofs
+
+1. A customer submits the items, name, and phone number from the bag. The server snapshots the selected product names and creates a private order link with a random access token; only its hash is stored.
+2. Staff opens **Orders & payments** in `/admin`, confirms the ETB total, and enters the manual bank/mobile-money payment instructions. The customer sees these on the private order page.
+3. The customer uploads a JPG, PNG, WebP, or PDF receipt (maximum 5 MB). Proofs are not public; staff must be signed in to view them. Staff can approve or reject a proof, then move paid orders through processing, ready, and completed.
+4. The dashboard polls for new payment proofs and shows a review badge. To send Telegram alerts too, configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` in the API environment. Create a bot with Telegram's BotFather and start a chat with it (or add it to a private admin group); set `PUBLIC_APP_URL` to include a staff-dashboard link. Never put the bot token in frontend variables or Git.
+
+This is a **manual payment workflow**, not an online payment gateway. The catalog shows the supplied figures: Kids Hair Oil and Hair Oil are listed at 1500 with currency unconfirmed; Treatment Oil, Hair Cleanser, Herbal Powder Hair Mask, and Moisturizer Cream have supplied ETB prices. The Anti-Dandruff Oil price and package totals remain unlisted. Staff confirms every final order total and payment instructions, then reviews each receipt before marking an order paid. Product images can be added to the catalog later.
+
+### Catalog details to confirm
+
+The storefront flags unresolved source details rather than silently choosing: Kids Hair Oil age guidance (4 months–6 years vs. “all ages”) and the unclear “Rozmery free” size note; Treatment Oil’s wet-hair vs. roughly three-hour pre-wash directions; Herbal Powder Hair Mask’s 45–90 vs. 45–60 minute timing; Moisturizer Cream’s 200 g vs. 200 ml size; and adult-package age wording (6+ vs. over 6 years). Confirm these with the shop before relying on the directions or age/size labels. The legacy Hair Butter record is retained but hidden from the public catalog for staff review; it has not been replaced by Moisturizer Cream.
 
 ## Production / hosting
 
@@ -36,13 +49,13 @@ npm run build
 NODE_ENV=production npm start
 ```
 
-Set `MONGODB_URI`, `SESSION_SECRET`, `STAFF_USERNAME`, `STAFF_PASSWORD`, and `PORT` (if the host requires it). Use HTTPS; secure cookies are enabled by default in production. `TRUST_PROXY=1` is the production default for a single reverse proxy; adjust if your host differs. The app binds to `0.0.0.0`.
+Set `MONGODB_URI`, `SESSION_SECRET`, `STAFF_USERNAME`, `STAFF_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`, and `PUBLIC_APP_URL` (plus `PORT` if the host requires it). Telegram variables are server-only secrets. Without them, the staff dashboard still shows pending proofs but external Telegram alerts are disabled. Use HTTPS; secure cookies are enabled by default in production. `TRUST_PROXY=1` is the production default for a single reverse proxy; adjust if your host differs. The app binds to `0.0.0.0`.
 
-Cloudflare Pages can still host the static React build, but **it cannot run this Express/MongoDB server by itself**. Deploy the API separately to a Node host and set:
+Cloudflare Pages can still host the static React build, but **it cannot run this Express/MongoDB server by itself**. Deploy the API separately to a Node host. For a Cloudflare Workers build that runs `npx wrangler deploy`, set the Wrangler static-assets directory to `./dist`; the Vite build now writes there. Cloudflare Pages publishes its output directory directly and does not need a Wrangler deploy command.
 
 - Frontend build environment: `VITE_API_URL=https://your-api.example/api`
 - API environment: `CLIENT_ORIGIN=https://your-frontend.example`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`
-- Cloudflare Pages build command: `npm run build`; output directory: `client/dist`; add an SPA fallback for client-side routes (`/*` → `/index.html`). The included `client/public/_redirects` file provides that fallback.
+- Cloudflare Pages build command: `npm run build`; output directory: `dist`; add an SPA fallback for client-side routes (`/*` → `/index.html`). The included `client/public/_redirects` file is copied into `dist` and provides that fallback.
 
 The frontend uses relative `/api` by default when hosted with Express. All client-side routes have legacy `.html` redirects for the deployed site's URLs.
 
@@ -53,8 +66,15 @@ The frontend uses relative `/api` by default when hosted with Express. All clien
 | GET | `/api/health`, `/api/config` | Public |
 | GET | `/api/catalog`, `/api/packages` | Public |
 | GET | `/products.json` | Public compatibility alias |
+| POST | `/api/orders` | Public, rate-limited; returns a private customer access token |
+| GET | `/api/orders/:id` | Customer access token in `X-Order-Token` header |
+| POST | `/api/orders/:id/payments` | Customer access token in header; multipart proof upload |
 | POST | `/api/auth/login`, `/api/auth/logout` | Login / logout |
 | GET | `/api/auth/me` | Staff session |
+| GET | `/api/orders` | Staff; includes pending-proof count |
+| PATCH | `/api/orders/:id` | Staff; confirm total/instructions and fulfillment status |
+| GET | `/api/orders/:id/payments/:paymentId/proof` | Staff only |
+| PATCH | `/api/payments/:id` | Staff; approve or reject a proof |
 | GET, POST, PATCH | `/api/inventory` | Staff |
 | PATCH, DELETE | `/api/inventory/:id` | Staff |
 | GET, POST | `/api/materials` | Staff |
@@ -65,18 +85,18 @@ The frontend uses relative `/api` by default when hosted with Express. All clien
 | POST | `/api/packages` | Staff |
 | PUT, DELETE | `/api/packages/:id` | Staff |
 
-The old `/.netlify/functions/api/*` paths are also forwarded to the same Express router for compatibility. The live storefront’s checkout prepares a Telegram draft; it does **not** send messages automatically, store customer details, process payments, or claim an order was submitted.
+The old `/.netlify/functions/api/*` paths are also forwarded to the same Express router for compatibility. Checkout now stores an order request and gives the customer a private status link. Staff confirms the amount and manual payment instructions; customers upload proof and staff approve or reject it. The app does not charge a card or verify transfers automatically.
 
 ## Tests
 
 ```bash
-npm test                  # API, auth, CRUD, validation and configuration tests
+npm test                  # API, auth, CRUD, order/payment proof, validation and configuration tests
 npm run test:mongo        # same tests plus a real temporary MongoDB process
 npm run build             # production React build
 ```
 
 The MongoDB integration test downloads a temporary MongoDB binary the first time; it requires network access and Linux/macOS/Windows support. No database or staff credentials are committed.
 
-## Applying to your private repository
+## Deployment notes
 
-Copy the project files into your local clone (or replace the old frontend/backend files), review the changes, and commit/push from your authenticated GitHub account. The original Git history and private files were unavailable here, so no push was attempted. Keep `.env` and any real credentials out of Git.
+Set the environment variables on the Node host before creating staff accounts. Keep `.env`, Telegram bot credentials, and all real customer/order data out of Git. Payment proof files are private but contain sensitive information; restrict database access and backups, and define a retention period appropriate for your business.

@@ -12,9 +12,12 @@ test('Mongoose persists catalog and staff data in a real MongoDB process', { ski
   try {
     await mongoose.connect(server.getUri(), { serverSelectionTimeoutMS: 10000 });
     const first = createStore('mongo'); await seedCatalog(first); await first.put('materials', { id: 'mongo-material', name: 'Mongo test material', quantity: 2 });
-    const second = createStore('mongo'); const products = await second.list('products'); assert.equal(products.length, 4); assert.equal(products[0].code, 'AHF-OIL');
+    const second = createStore('mongo'); const products = await second.list('products'); assert.equal(products.length, 8); assert.equal(products.find(product => product.code === 'AHF-OIL').priceETB, 1200); assert.equal(products.find(product => product.code === 'AHF-BUTTER').enabled, false);
     const material = await second.get('materials', 'mongo-material'); assert.equal(material.quantity, 2);
-    await seedCatalog(second); assert.equal((await second.list('products')).length, 4);
+    const proofBuffer = Buffer.from('%PDF-1.4 integration proof');
+    const proofId = await first.saveFile({ buffer: proofBuffer, filename: 'mongo-proof.pdf', metadata: { test: true } });
+    assert.deepEqual(await second.readFile(proofId), proofBuffer); assert.equal(await second.deleteFile(proofId), true); assert.equal(await first.readFile(proofId), null);
+    await seedCatalog(second); assert.equal((await second.list('products')).length, 8);
     await second.remove('materials', 'mongo-material'); assert.equal(await first.get('materials', 'mongo-material'), null);
   } finally { await mongoose.disconnect(); await server.stop(); }
 });

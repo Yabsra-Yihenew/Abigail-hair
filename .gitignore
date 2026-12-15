@@ -1,0 +1,12 @@
+node_modules/
+client/dist/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+.DS_Store
+recovered/
+site-index.html
+site-headers.txt

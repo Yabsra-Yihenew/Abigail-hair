@@ -1,27 +1,116 @@
 {
   "products": [
     {
+      "id": "demo-ahf-kids-oil",
+      "code": "AHF-KIDS-OIL",
+      "name": "Kids Hair Oil",
+      "category": "Oils",
+      "description": "12-in-1 children's hair oil for regular care.\n\nBenefits\n• Helps soften and condition hair.\n• Supports healthy-looking hair growth.\n• Helps reduce tangling and improve manageability.\n\nIngredients\nGarlic, Orange, Banana, Avocado, Fenugreek, Coriander Seed, Black Seed, Ginger, Carrot, Onion, Strawberry and a small amount of Cloves.\n\nSize: listed as 400 ml; a separate supplied phrase, “Rozmery free,” is unclear, so confirm the packaging size with the shop.\n\nAge guidance conflicts: the product list says 4 months–6 years, while the longer description says “all ages”. Confirm age suitability with the shop before use.",
+      "shortDescription": "12-in-1 kids’ oil for regular care. Helps condition hair, reduce tangling and support healthy-looking growth. The product list says 4 months–6 years; another description says “all ages”. Confirm age guidance with the shop.",
+      "image": "oil",
+      "imageUrl": "",
+      "priceETB": null,
+      "priceLabel": "1500 — currency not confirmed",
+      "size": "400 ml",
+      "guide": "guide.html?code=AHF-KIDS-OIL",
+      "guideTitle": "Using Kids Hair Oil",
+      "guideSteps": [
+        "Apply to the scalp and hair 2–3 times a week.",
+        "Massage gently."
+      ],
+      "guideNote": "The supplied age descriptions conflict: the product list says 4 months–6 years, while the longer description says “all ages”. A separate size phrase, “Rozmery free,” is unclear; 400 ml is listed elsewhere. Confirm age suitability and packaging size with the shop.",
+      "instructions": "Apply to the scalp and hair 2–3 times a week.\nMassage gently.",
+      "youtubeUrl": "",
+      "guideSource": "",
+      "verifiedNotes": "Product details supplied by the shop. The age descriptions conflict (4 months–6 years and “all ages”), and “Rozmery free” is unclear. Confirm age guidance and packaging size with the shop.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
+      "id": "demo-ahf-hair-oil",
+      "code": "AHF-HAIR-OIL",
+      "name": "Hair Oil",
+      "category": "Oils",
+      "description": "A 13-in-1 hair oil for adults and children over 6 years.\n\nBenefits\n• Helps soften and condition hair.\n• Supports healthy-looking hair growth.\n• Helps reduce tangling.\n• Supports a healthy hair-care routine.\n\nIngredients shared by the shop\nGarlic, Orange, Banana, Avocado, Fenugreek, Coriander Seed, Black Seed, Ginger, Carrot, Onion, Strawberry and a small amount of Cloves.\n\nSize: 400 ml.",
+      "shortDescription": "13-in-1 hair oil for adults and children over 6. Helps soften, condition and detangle hair.",
+      "image": "oil",
+      "imageUrl": "",
+      "priceETB": null,
+      "priceLabel": "1500 — currency not confirmed",
+      "size": "400 ml",
+      "guide": "guide.html?code=AHF-HAIR-OIL",
+      "guideTitle": "Using Hair Oil",
+      "guideSteps": [
+        "Apply to the scalp and hair 2–3 times a week.",
+        "Massage gently."
+      ],
+      "guideNote": "Listed for adults and children over 6 years. Ask the shop to confirm age guidance if needed and follow the product label.",
+      "instructions": "Apply to the scalp and hair 2–3 times a week.\nMassage gently.",
+      "youtubeUrl": "",
+      "guideSource": "",
+      "verifiedNotes": "Product details supplied by the shop. Ingredient and age guidance should be checked against the product label.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
       "id": "demo-ahf-oil",
       "code": "AHF-OIL",
-      "name": "Herbal Treatment Oil",
+      "name": "Treatment Oil",
       "category": "Treatments",
-      "description": "Abigail Hair Food Treatment Oil. A brand product post shows it used together with the Herbal Powder Mask.",
-      "shortDescription": "The brand shares a routine using Treatment Oil with herbal powders.",
+      "description": "A 6-in-1 pre-wash treatment oil for dry hair and different hair types.\n\nBenefits\n• Deep conditioning care.\n• Helps improve softness and elasticity.\n• Supports stronger-feeling strands and moisture retention.\n• Helps reduce breakage.\n\nIngredients\nOnion, Garlic, Fenugreek, Coriander Seed, Clove and Black Seed.\n\nSize: 400 ml.\n\nDirection clarification needed: the supplied directions say to apply to wet hair before washing and to leave on for about 3 hours before washing. Confirm the exact sequence with the shop.",
+      "shortDescription": "6-in-1 pre-wash treatment for dry hair. Helps improve softness and elasticity and support moisture retention.",
       "image": "oil",
       "imageUrl": "assets/treatment-oil-photo.jpg",
-      "priceETB": null,
+      "priceETB": 1200,
       "priceLabel": "Ask for today's price",
-      "size": "",
+      "size": "400 ml",
       "guide": "guide.html?code=AHF-OIL",
-      "guideTitle": "Treatment Oil with herbal powders",
+      "guideTitle": "Pre-wash Treatment Oil",
       "guideSteps": [
-        "The brand shares the Powder Mask and Treatment Oil together in a product-care post."
+        "The supplied directions say to apply to wet hair before washing.",
+        "Massage gently to distribute the oil.",
+        "Another supplied direction says to leave it on for about 3 hours before washing; confirm the exact sequence with the shop."
       ],
-      "guideNote": "The post does not give a measured routine for the oil. Check the product package for complete directions.",
-      "instructions": "The brand shares the Powder Mask and Treatment Oil together in a product-care post.",
+      "guideNote": "The supplied directions need clarification: one says to apply to wet hair before washing, while another says to leave it on for about 3 hours before washing. Confirm the exact sequence with the shop.",
+      "instructions": "Apply to wet hair before washing.\nMassage gently to distribute the oil.\nThe supplied directions also say to leave on for about 3 hours before washing; confirm the exact sequence with the shop.",
       "youtubeUrl": "",
       "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7705461968827714834",
-      "verifiedNotes": "The official post names the Powder Mask and Treatment Oil together. It does not state amounts, timing, or frequency.",
+      "verifiedNotes": "The brand shares the Powder Mask and Treatment Oil together in a product-care post. The shop supplied pre-wash directions and ingredients, but the wet-hair and about-3-hour timing needs clarification.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
+      "id": "demo-ahf-cleanser",
+      "code": "AHF-CLEANSER",
+      "name": "Hair Cleanser + Treatment",
+      "category": "Treatments",
+      "description": "A 5-in-1 botanical hair cleanser and treatment made with Sidr, Moringa, Rice and Fenugreek.\n\nBenefits\n• Cleanses the scalp and hair.\n• Provides conditioning care.\n• Supports scalp and hair maintenance.\n• Helps lift product build-up and manage excess oil.\n\nHow to prepare\nMix 2–3 tablespoons of powder with 300 ml of warm water until smooth. Apply evenly, leave for 45–60 minutes, then rinse thoroughly.\n\nSize: 700 g.",
+      "shortDescription": "5-in-1 botanical pre-wash cleanser and treatment. Helps cleanse hair, condition strands and care for build-up and oiliness.",
+      "image": "cleanser",
+      "imageUrl": "",
+      "priceETB": 2200,
+      "priceLabel": "Ask for today's price",
+      "size": "700 g",
+      "guide": "guide.html?code=AHF-CLEANSER",
+      "guideTitle": "Preparing Hair Cleanser + Treatment",
+      "guideSteps": [
+        "Mix 2–3 tablespoons of powder with 300 ml of warm water.",
+        "Stir until you get a smooth consistency.",
+        "Apply evenly to the scalp and hair.",
+        "Leave on for 45–60 minutes.",
+        "Rinse thoroughly."
+      ],
+      "guideNote": "This is a pre-wash powder treatment. The shop supplied the preparation and timing directions above; follow the product label.",
+      "instructions": "Mix 2–3 tablespoons of powder with 300 ml of warm water.\nStir until smooth.\nApply evenly to the scalp and hair.\nLeave on for 45–60 minutes.\nRinse thoroughly.",
+      "youtubeUrl": "",
+      "guideSource": "",
+      "verifiedNotes": "Product name, ingredient list and directions supplied by the shop. The product is described as a 5-in-1 formula.",
       "enabled": true,
       "stock": null,
       "minimumStock": null,
@@ -30,27 +119,86 @@
     {
       "id": "demo-ahf-mask",
       "code": "AHF-MASK",
-      "name": "Herbal Powder Mask",
+      "name": "Herbal Powder Hair Mask",
       "category": "Treatments",
-      "description": "A herbal powder mask with a simple mix, apply, and rinse sequence shared by the brand.",
-      "shortDescription": "A brand-shared herbal mask routine: mix, apply, and rinse.",
+      "description": "A 7-in-1 herbal powder mask for pre-wash conditioning care.\n\nBenefits\n• Nourishes the scalp.\n• Helps hair feel softer and stronger.\n• Supports healthy-looking hair growth and shine.\n• Suitable for different hair types.\n\nIngredients\nRice Powder, Cloves, Fenugreek, Onion, Garlic, Ginger and Avocado Seed.\n\nSize: 500 g.\n\nTiming needs confirmation: the product description says 45–90 minutes, while the FAQ says 45–60 minutes. Ask the shop which timing applies.",
+      "shortDescription": "7-in-1 herbal powder mask for pre-wash care. Helps improve softness and stronger-feeling strands and supports shine.",
       "image": "mask",
       "imageUrl": "assets/powder-mask-photo.jpg",
-      "priceETB": null,
+      "priceETB": 1200,
       "priceLabel": "Ask for today's price",
-      "size": "",
+      "size": "500 g",
       "guide": "guide.html?code=AHF-MASK",
-      "guideTitle": "Herbal Powder Mask",
+      "guideTitle": "Preparing Herbal Powder Hair Mask",
       "guideSteps": [
-        "Mix the powder.",
-        "Apply it.",
-        "Rinse it out."
+        "Mix 2–3 tablespoons of powder with 300 ml of warm water until smooth.",
+        "Let the mixture sit for 2 hours.",
+        "Place it over low heat and stir until it forms a smooth paste.",
+        "Add Abigail Treatment Oil, then allow the mixture to cool.",
+        "Apply to the scalp. The shop FAQ says 45–60 minutes, while the product description says 45–90 minutes; confirm the timing with the shop.",
+        "Rinse thoroughly."
       ],
-      "guideNote": "The public post does not specify mixing amounts, application time, or frequency. Follow the directions on your package.",
-      "instructions": "Mix the powder.\nApply it.\nRinse it out.",
+      "guideNote": "The supplied timing conflicts: the FAQ says 45–60 minutes, while the product description says 45–90 minutes. Confirm which timing applies with the shop before use.",
+      "instructions": "Mix 2–3 tablespoons of powder with 300 ml of warm water until smooth.\nLet the mixture sit for 2 hours.\nPlace it over low heat and stir until it forms a smooth paste.\nAdd Abigail Treatment Oil and allow the mixture to cool.\nApply to the scalp; the FAQ says 45–60 minutes while the product description says 45–90 minutes. Confirm the timing with the shop.\nRinse thoroughly.",
       "youtubeUrl": "",
       "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7703832807683984647",
-      "verifiedNotes": "The brand's public post lists rice, fenugreek, garlic, onion, ginger, carrot, cloves, and avocado seed. It does not state quantities or timing.",
+      "verifiedNotes": "Product name and ingredient list supplied by the shop. Its FAQ and product description give different application times (45–60 and 45–90 minutes); confirm the timing with the shop.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
+      "id": "demo-ahf-cream",
+      "code": "AHF-CREAM",
+      "name": "Moisturizer Cream",
+      "category": "Moisturize",
+      "description": "A homemade moisturizing cream formulated with natural oils and nourishing ingredients.\n\nBenefits\n• Helps moisturize dry hair and maintain moisture.\n• Improves softness and manageability.\n• Helps reduce dryness-related tangling.\n\nIngredients\nShea Butter, Coconut Oil, Abigail Oil, Cloves, Olive Oil, Carrot and Ginger.\n\nSize needs confirmation: the product list says 200 g, while the longer description says 200 ml. Ask the shop to confirm the size.",
+      "shortDescription": "Helps moisturize dry hair, improve softness and manageability, and reduce dryness-related tangling.",
+      "image": "cream",
+      "imageUrl": "",
+      "priceETB": 1500,
+      "priceLabel": "Ask for today's price",
+      "size": "",
+      "guide": "guide.html?code=AHF-CREAM",
+      "guideTitle": "Using Moisturizer Cream",
+      "guideSteps": [
+        "Apply a small amount to damp or dry hair.",
+        "Focus on the lengths and ends; avoid using too much at once."
+      ],
+      "guideNote": "The supplied size details conflict: the product list says 200 g, while the longer description says 200 ml. The size is not shown until the shop confirms it. Follow the product packaging for use directions.",
+      "instructions": "Apply a small amount to damp or dry hair, focusing on the lengths and ends. Avoid using too much product at once.",
+      "youtubeUrl": "",
+      "guideSource": "",
+      "verifiedNotes": "Product details and ingredients supplied by the shop. Size is not confirmed: the product list says 200 g, while the longer description says 200 ml.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
+      "id": "demo-ahf-anti-dandruff-oil",
+      "code": "AHF-ANTI-DANDRUFF",
+      "name": "Anti-Dandruff & Hair Growth Oil",
+      "category": "Scalp Care",
+      "description": "A botanical scalp and hair oil formulated for dandruff-prone, dry or flaky-feeling scalps.\n\nBenefits\n• Helps care for visible flakes and scalp dryness.\n• Nourishes and conditions the scalp.\n• Supports healthy-looking hair growth.\n• Helps soften hair and improve manageability.\n\nIngredients\nOnion, Garlic, Hibiscus, Cloves, Black Seed, Coconut Oil, Eucalyptus and Fenugreek.\n\nHow to use\nApply to the scalp and hair 2–3 times per week. Massage gently; the shop says there is no need to wash it out.\n\nSize: 400 ml. Ask the shop to confirm today's price.",
+      "shortDescription": "Botanical scalp oil for dry or flaky-feeling scalps. Helps condition hair and support healthy-looking growth.",
+      "image": "oil",
+      "imageUrl": "",
+      "priceETB": null,
+      "priceLabel": "Ask for today's price",
+      "size": "400 ml",
+      "guide": "guide.html?code=AHF-ANTI-DANDRUFF",
+      "guideTitle": "Using Anti-Dandruff & Hair Growth Oil",
+      "guideSteps": [
+        "Apply to the scalp and hair 2–3 times per week.",
+        "Massage gently to distribute the oil. The shop's directions say there is no need to wash it out."
+      ],
+      "guideNote": "The shop describes this oil for dandruff-prone, dry or flaky-feeling scalps and says there is no need to wash it out. Contact the shop to confirm suitability and directions.",
+      "instructions": "Apply to the scalp and hair 2–3 times per week.\nMassage gently to distribute the oil. No need to wash out, according to the shop's directions.",
+      "youtubeUrl": "",
+      "guideSource": "",
+      "verifiedNotes": "Product description, ingredients and directions supplied by the shop. No product price was supplied.",
       "enabled": true,
       "stock": null,
       "minimumStock": null,
@@ -73,37 +221,12 @@
       "guideSteps": [
         "The brand video mentions applying hair butter and gently detangling before and after wash day."
       ],
-      "guideNote": "The video does not specify an amount or timing. Follow the directions on the product package.",
+      "guideNote": "Product-specific use directions have not been supplied. Follow the directions on the product package.",
       "instructions": "The brand video mentions applying hair butter and gently detangling before and after wash day.",
       "youtubeUrl": "",
       "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7705903150011616530",
-      "verifiedNotes": "This is a brief description of what the official public video shows; it is not a complete product direction.",
-      "enabled": true,
-      "stock": null,
-      "minimumStock": null,
-      "stockUnit": "units"
-    },
-    {
-      "id": "demo-ahf-cream",
-      "code": "AHF-CREAM",
-      "name": "Moisturizer Cream",
-      "category": "Moisturize",
-      "description": "A moisturizing cream in the Abigail Hair Food collection.",
-      "shortDescription": "Ask Abigail Hair Food for the directions for this product.",
-      "image": "cream",
-      "imageUrl": "",
-      "priceETB": null,
-      "priceLabel": "Ask for today's price",
-      "size": "",
-      "guide": "guide.html?code=AHF-CREAM",
-      "guideTitle": "Moisturizer Cream",
-      "guideSteps": [],
-      "guideNote": "Product-specific use directions have not been verified publicly. Check the package or ask the shop.",
-      "instructions": "",
-      "youtubeUrl": "",
-      "guideSource": "",
-      "verifiedNotes": "Product name confirmed by public brand mentions. Follow the directions on the package or ask the brand before use.",
-      "enabled": true,
+      "verifiedNotes": "This product is not in the latest supplied product list. It is hidden from the public catalog but retained in inventory for staff review.",
+      "enabled": false,
       "stock": null,
       "minimumStock": null,
       "stockUnit": "units"
@@ -111,44 +234,156 @@
   ],
   "packages": [
     {
-      "id": "pkg-kids",
-      "name": "Kids Package",
-      "nameAm": "የህፃናት ጥቅል",
-      "label": "FOR LITTLE ONES",
-      "labelAm": "ለህፃናት",
-      "note": "Ask the shop for today’s package price. Confirm directions and suitability before use.",
-      "noteAm": "የዛሬውን የጥቅል ዋጋ ሱቁን ይጠይቁ። ከመጠቀምዎ በፊት አጠቃቀሙንና ተስማሚነቱን ያረጋግጡ።",
+      "id": "pkg-kids-coily",
+      "name": "Kids Coily & Curly Hair Package (2–6 years)",
+      "nameAm": "የህፃናት ጥቅል — ለጥቅልና ሞገድ ፀጉር (2–6 ዓመት)",
+      "label": "KIDS · COILY & CURLY",
+      "labelAm": "ህፃናት · ጥቅልና ሞገድ",
+      "note": "Ask the shop to confirm today's package total, directions and suitability for the child's age.",
+      "noteAm": "የዛሬውን የጥቅል ጠቅላላ ዋጋ፣ አጠቃቀምና ለልጁ ዕድሜ ተስማሚነት ከሱቁ ያረጋግጡ።",
       "items": [
+        {
+          "code": "AHF-KIDS-OIL",
+          "quantity": 1
+        },
         {
           "code": "AHF-OIL",
           "quantity": 1
         },
         {
-          "code": "AHF-BUTTER",
+          "code": "AHF-CREAM",
           "quantity": 1
         }
       ],
       "enabled": true
     },
     {
-      "id": "pkg-dry",
-      "name": "Dry Hair Package",
-      "nameAm": "ለደረቅ ፀጉር ጥቅል",
-      "label": "MOISTURE CARE",
-      "labelAm": "እርጥበት ሰጪ እንክብካቤ",
-      "note": "Ask the shop for today’s package price.",
-      "noteAm": "የዛሬውን የጥቅል ዋጋ ሱቁን ይጠይቁ።",
+      "id": "pkg-kids-thin-straight",
+      "name": "Kids Thin & Straight Hair Package (2–6 years)",
+      "nameAm": "የህፃናት ጥቅል — ለቀጭንና ቀጥተኛ ፀጉር (2–6 ዓመት)",
+      "label": "KIDS · THIN & STRAIGHT",
+      "labelAm": "ህፃናት · ቀጭንና ቀጥተኛ",
+      "note": "Ask the shop to confirm today's package total, directions and suitability for the child's age.",
+      "noteAm": "የዛሬውን የጥቅል ጠቅላላ ዋጋ፣ አጠቃቀምና ለልጁ ዕድሜ ተስማሚነት ከሱቁ ያረጋግጡ።",
       "items": [
+        {
+          "code": "AHF-KIDS-OIL",
+          "quantity": 1
+        },
         {
           "code": "AHF-OIL",
           "quantity": 1
         },
         {
-          "code": "AHF-BUTTER",
+          "code": "AHF-MASK",
+          "quantity": 1
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pkg-adult-coily",
+      "name": "Adult Coily & Curly Hair Package (over 6 years)",
+      "nameAm": "የአዋቂዎች ጥቅል — ለጥቅልና ሞገድ ፀጉር (ከ6 ዓመት በላይ)",
+      "label": "COILY & CURLY",
+      "labelAm": "ጥቅልና ሞገድ ፀጉር",
+      "note": "Includes Hair Oil, Treatment Oil and Moisturizer Cream. Age wording differs in supplied content: the package list says “6+ years”, while Hair Oil directions say “over 6 years”. Confirm suitability for a child exactly 6 years old and today’s package total with the shop.",
+      "noteAm": "የዕድሜ መመሪያው በተለያዩ የሱቅ መረጃዎች ይለያያል፤ የጥቅል ዝርዝሩ “6+ ዓመት” ሲል የHair Oil መመሪያ “ከ6 ዓመት በላይ” ይላል። ልጁ በትክክል 6 ዓመት ከሆነ ተስማሚነቱንና የዛሬውን ጠቅላላ ዋጋ ከሱቁ ያረጋግጡ።",
+      "items": [
+        {
+          "code": "AHF-HAIR-OIL",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-OIL",
           "quantity": 1
         },
         {
           "code": "AHF-CREAM",
+          "quantity": 1
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pkg-adult-thin-straight",
+      "name": "Adult Thin & Straight Hair Package (over 6 years)",
+      "nameAm": "የአዋቂዎች ጥቅል — ለቀጭንና ቀጥተኛ ፀጉር (ከ6 ዓመት በላይ)",
+      "label": "THIN & STRAIGHT",
+      "labelAm": "ቀጭንና ቀጥተኛ ፀጉር",
+      "note": "Includes Hair Oil, Treatment Oil and Herbal Powder Hair Mask. Age wording differs in supplied content: the package list says “6+ years”, while Hair Oil directions say “over 6 years”. Confirm suitability for a child exactly 6 years old and today’s package total with the shop.",
+      "noteAm": "የዕድሜ መመሪያው በተለያዩ የሱቅ መረጃዎች ይለያያል፤ የጥቅል ዝርዝሩ “6+ ዓመት” ሲል የHair Oil መመሪያ “ከ6 ዓመት በላይ” ይላል። ልጁ በትክክል 6 ዓመት ከሆነ ተስማሚነቱንና የዛሬውን ጠቅላላ ዋጋ ከሱቁ ያረጋግጡ።",
+      "items": [
+        {
+          "code": "AHF-HAIR-OIL",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-OIL",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-MASK",
+          "quantity": 1
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pkg-baby-oil",
+      "name": "Kids Hair Oil Set (4 months–2 years)",
+      "nameAm": "የህፃናት የፀጉር ዘይት (4 ወር–2 ዓመት)",
+      "label": "4 MONTHS–2 YEARS",
+      "labelAm": "4 ወር–2 ዓመት",
+      "note": "Includes Kids Hair Oil only. Confirm age suitability and directions on the product label with the shop.",
+      "noteAm": "Kids Hair Oil ብቻ ይዟል። የዕድሜ ተስማሚነትንና አጠቃቀምን ከሱቁ ያረጋግጡ።",
+      "items": [
+        {
+          "code": "AHF-KIDS-OIL",
+          "quantity": 1
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pkg-anti-dandruff",
+      "name": "Anti-Dandruff Care Package",
+      "nameAm": "የቆዳ መቆጣት እንክብካቤ ጥቅል",
+      "label": "SCALP CARE",
+      "labelAm": "የራስ ቆዳ እንክብካቤ",
+      "note": "Includes Anti-Dandruff Oil, Treatment Oil, Herbal Powder Hair Mask and Hair Cleanser + Treatment. Ask for today's package total.",
+      "noteAm": "Anti-Dandruff Oil፣ Treatment Oil፣ Herbal Powder Hair Mask እና Hair Cleanser + Treatment ይዟል። የዛሬውን ጠቅላላ ዋጋ ሱቁን ይጠይቁ።",
+      "items": [
+        {
+          "code": "AHF-ANTI-DANDRUFF",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-OIL",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-MASK",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-CLEANSER",
+          "quantity": 1
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pkg-build-up",
+      "name": "Build-Up Care Package",
+      "nameAm": "የተከማቸ ቅባት እና ቆሻሻ ማጽጃ ጥቅል",
+      "label": "BUILD-UP CARE",
+      "labelAm": "የተከማቸ ቅባት እንክብካቤ",
+      "note": "Includes Hair Cleanser + Treatment only. Ask the shop to confirm today's price and use directions.",
+      "noteAm": "Hair Cleanser + Treatment ብቻ ይዟል። የዛሬውን ዋጋና አጠቃቀም ሱቁን ይጠይቁ።",
+      "items": [
+        {
+          "code": "AHF-CLEANSER",
           "quantity": 1
         }
       ],

@@ -6,22 +6,66 @@ import { createStore } from '../server/store.js';
 import { createApp } from '../server/app.js';
 import { provisionStaff, seedCatalog } from '../server/seed.js';
 
-let app, store, config, agent;
+let app, store, config, agent, notifications;
 before(async () => {
   config = getConfig({ NODE_ENV: 'test', STAFF_USERNAME: 'test-staff', STAFF_PASSWORD: 'test-only-password-123', STAFF_NAME: 'Test Staff', SESSION_SECRET: 'a-test-secret-that-is-long-enough-for-sessions' });
-  validateConfig(config); store = createStore('memory'); await seedCatalog(store); await provisionStaff(store, config.staff); app = createApp({ store, config }); agent = request.agent(app);
+  validateConfig(config); store = createStore('memory'); await seedCatalog(store); await provisionStaff(store, config.staff); notifications = []; app = createApp({ store, config, notifyAdmin: async (order, payment) => notifications.push({ order, payment }) }); agent = request.agent(app);
 });
 after(() => {});
 
-test('public catalog and packages match recovered data without staff-only fields', async () => {
+test('public catalog and packages include the supplied products without staff-only fields', async () => {
   const health = await request(app).get('/api/health').expect(200);
   assert.deepEqual(health.body, { status: 'ok', database: 'memory' });
   const cfg = await request(app).get('/api/config').expect(200);
-  assert.equal(cfg.body.ready, true); assert.equal(cfg.body.telegramEnabled, true); assert.equal(cfg.body.paymentsEnabled, false);
+  assert.equal(cfg.body.ready, true); assert.equal(cfg.body.telegramEnabled, true); assert.equal(cfg.body.paymentsEnabled, true);
   const catalog = await request(app).get('/api/catalog').expect(200);
-  assert.equal(catalog.body.items.length, 4); assert.equal(catalog.body.items[0].code, 'AHF-OIL'); assert.equal(catalog.body.items[0].imageUrl, 'assets/treatment-oil-photo.jpg'); assert.equal(catalog.body.items[0].minimumStock, undefined); assert.equal(catalog.body.items[0].stock, undefined);
-  const packages = await request(app).get('/api/packages').expect(200); assert.equal(packages.body.items.length, 2); assert.equal(packages.body.items[0].items.length, 2);
-  const legacy = await request(app).get('/products.json').expect(200); assert.equal(legacy.body.length, 4);
+  assert.equal(catalog.body.items.length, 7); assert.equal(catalog.body.items[0].code, 'AHF-KIDS-OIL');
+  const products = Object.fromEntries(catalog.body.items.map(item => [item.code, item]));
+  assert.equal(products['AHF-KIDS-OIL'].priceETB, null); assert.equal(products['AHF-HAIR-OIL'].priceETB, null);
+  assert.equal(products['AHF-KIDS-OIL'].priceLabel, '1500 — currency not confirmed'); assert.equal(products['AHF-HAIR-OIL'].priceLabel, '1500 — currency not confirmed');
+  assert.match(products['AHF-KIDS-OIL'].description, /4 months–6 years.*all ages/s); assert.match(products['AHF-KIDS-OIL'].guideNote, /Rozmery free/);
+  assert.equal(products['AHF-OIL'].name, 'Treatment Oil'); assert.equal(products['AHF-OIL'].priceETB, 1200);
+  assert.equal(products['AHF-CLEANSER'].size, '700 g'); assert.equal(products['AHF-CLEANSER'].priceETB, 2200);
+  assert.equal(products['AHF-MASK'].priceETB, 1200); assert.equal(products['AHF-CREAM'].priceETB, 1500);
+  assert.equal(products['AHF-ANTI-DANDRUFF'].priceETB, null); assert.equal(products['AHF-CREAM'].size, '');
+  assert.match(products['AHF-OIL'].guideNote, /wet hair.*3 hours/s);
+  assert.match(products['AHF-MASK'].guideNote, /45–60 minutes.*45–90 minutes/s);
+  assert.match(products['AHF-CREAM'].guideNote, /200 g.*200 ml/s);
+  assert.equal(catalog.body.items.some(item => item.code === 'AHF-BUTTER'), false);
+  assert.equal(products['AHF-OIL'].imageUrl, 'assets/treatment-oil-photo.jpg');
+  assert.equal(catalog.body.items[0].minimumStock, undefined); assert.equal(catalog.body.items[0].stock, undefined);
+  const packages = await request(app).get('/api/packages').expect(200); assert.equal(packages.body.items.length, 7);
+  const packageItems = Object.fromEntries(packages.body.items.map(pkg => [pkg.id, pkg.items.map(item => item.code)]));
+  assert.deepEqual(packageItems['pkg-kids-coily'], ['AHF-KIDS-OIL', 'AHF-OIL', 'AHF-CREAM']);
+  assert.deepEqual(packageItems['pkg-kids-thin-straight'], ['AHF-KIDS-OIL', 'AHF-OIL', 'AHF-MASK']);
+  assert.deepEqual(packageItems['pkg-adult-coily'], ['AHF-HAIR-OIL', 'AHF-OIL', 'AHF-CREAM']);
+  assert.deepEqual(packageItems['pkg-adult-thin-straight'], ['AHF-HAIR-OIL', 'AHF-OIL', 'AHF-MASK']);
+  assert.deepEqual(packageItems['pkg-baby-oil'], ['AHF-KIDS-OIL']);
+  assert.deepEqual(packageItems['pkg-anti-dandruff'], ['AHF-ANTI-DANDRUFF', 'AHF-OIL', 'AHF-MASK', 'AHF-CLEANSER']);
+  assert.deepEqual(packageItems['pkg-build-up'], ['AHF-CLEANSER']);
+  const adultPackage = packages.body.items.find(pkg => pkg.id === 'pkg-adult-coily');
+  assert.match(adultPackage.name, /over 6 years/); assert.match(adultPackage.note, /6\+ years.*over 6 years/);
+  const legacy = await request(app).get('/products.json').expect(200); assert.equal(legacy.body.length, 7);
+});
+
+test('catalog v2 updates seeded content while preserving stock and disabling retired defaults', async () => {
+  const legacy = createStore('memory');
+  await legacy.put('meta', { id: 'catalog-v1', value: true });
+  await legacy.put('products', { id: 'demo-ahf-oil', code: 'AHF-OIL', name: 'Old Treatment Oil', category: 'Treatments', description: 'Old copy', enabled: true, stock: 7, minimumStock: 2, stockUnit: 'bottles' });
+  await legacy.put('products', { id: 'demo-ahf-kids-oil', code: 'AHF-KIDS-OIL', name: 'Old Kids Oil', category: 'Oils', priceETB: 1500, enabled: true });
+  await legacy.put('products', { id: 'demo-ahf-butter', code: 'AHF-BUTTER', name: 'Hair Butter', category: 'Moisturize', enabled: true, stock: 4 });
+  await legacy.put('packages', { id: 'pkg-kids', name: 'Old Kids Package', items: [], enabled: true });
+  await legacy.put('packages', { id: 'pkg-dry', name: 'Old Dry Package', items: [], enabled: true });
+
+  await seedCatalog(legacy);
+  const oil = await legacy.get('products', 'demo-ahf-oil');
+  assert.equal(oil.name, 'Treatment Oil'); assert.equal(oil.priceETB, 1200); assert.equal(oil.stock, 7); assert.equal(oil.minimumStock, 2); assert.equal(oil.enabled, true);
+  const kidsOil = await legacy.get('products', 'demo-ahf-kids-oil');
+  assert.equal(kidsOil.priceETB, null); assert.equal(kidsOil.priceLabel, '1500 — currency not confirmed');
+  assert.equal((await legacy.get('products', 'demo-ahf-butter')).enabled, false);
+  assert.equal((await legacy.get('packages', 'pkg-kids')).enabled, false);
+  assert.equal((await legacy.get('packages', 'pkg-dry')).enabled, false);
+  assert.equal((await legacy.list('packages')).filter(pkg => pkg.enabled !== false).length, 7);
 });
 
 test('staff routes require authentication and login sets an HTTP-only session cookie', async () => {
@@ -42,6 +86,8 @@ test('staff can create, edit and delete products and guides with validation', as
   await agent.patch(`/api/inventory/${id}`).send({ stock: 8, priceETB: 150 }).expect(200);
   const guide = await agent.patch(`/api/guides/${id}`).send({ shortDescription: 'Short', guideTitle: 'A guide', instructions: 'First\nSecond', imageUrl: '' }).expect(200);
   assert.deepEqual(guide.body.item.guideSteps, ['First', 'Second']); assert.equal(guide.body.item.shortDescription, 'Short');
+  const savedProduct = (await agent.get('/api/inventory').expect(200)).body.items.find(item => item.id === id);
+  assert.equal(savedProduct.shortDescription, 'Short'); assert.equal(savedProduct.description, '');
   const catalog = await agent.get('/api/catalog').expect(200); assert.ok(catalog.body.items.find(item => item.id === id));
   await agent.delete(`/api/inventory/${id}`).send({}).expect(200);
   await agent.delete(`/api/inventory/${id}`).send({}).expect(404);
@@ -59,6 +105,59 @@ test('staff can manage materials and packages, including hidden packages', async
   const publicPackages = await request(app).get('/api/packages').expect(200); assert.equal(publicPackages.body.items.some(item => item.id === packageId), false);
   await agent.put(`/api/packages/${packageId}`).send({ name: 'Updated set', items: [{ code: 'AHF-OIL', quantity: 3 }], enabled: true }).expect(200);
   await agent.delete(`/api/packages/${packageId}`).send({}).expect(200);
+});
+
+test('customers create orders, upload private payment proofs, and staff review them', async () => {
+  notifications.length = 0;
+  const created = await request(app).post('/api/orders').send({ customer: { name: 'Mimi Example', phone: '+251 911 222 333' }, items: [{ code: 'AHF-OIL', quantity: 2 }] }).expect(201);
+  const { order: initial, accessToken } = created.body;
+  assert.equal(initial.status, 'pending_review'); assert.equal(initial.items[0].name, 'Treatment Oil'); assert.ok(accessToken);
+  await request(app).get(`/api/orders/${initial.id}`).expect(404);
+  await request(app).get(`/api/orders/${initial.id}`).query({ token: accessToken }).expect(404);
+  await request(app).get(`/api/orders/${initial.id}`).set('X-Order-Token', accessToken).expect(200);
+  await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).attach('proof', Buffer.from('%PDF-1.4 receipt'), { filename: 'receipt.pdf', contentType: 'application/pdf' }).expect(409);
+
+  await request(app).get('/api/orders').expect(401);
+  await agent.patch(`/api/orders/${initial.id}`).send({ totalETB: 500, paymentInstructions: 'Transfer to the shop account and use the order reference.' }).expect(200);
+  await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).field('amountETB', '500').attach('proof', Buffer.from('not-a-pdf'), { filename: 'receipt.pdf', contentType: 'application/pdf' }).expect(400);
+  const upload = await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).field('amountETB', '500').attach('proof', Buffer.from('%PDF-1.4 receipt'), { filename: 'bank-slip.pdf', contentType: 'application/pdf' }).expect(201);
+  assert.equal(upload.body.order.status, 'payment_submitted'); assert.equal(upload.body.order.payments[0].status, 'submitted');
+  assert.equal(notifications.length, 1); assert.equal(notifications[0].order.id, initial.id);
+  const adminOrders = await agent.get('/api/orders').expect(200);
+  assert.equal(adminOrders.body.counts.pendingPaymentProofs, 1);
+  const payment = adminOrders.body.items.find(item => item.id === initial.id).payments[0];
+  assert.equal(adminOrders.body.items.find(item => item.id === initial.id).accessTokenHash, undefined);
+  await agent.patch(`/api/orders/${initial.id}`).send({ status: 'cancelled' }).expect(409);
+  await agent.patch(`/api/orders/${initial.id}`).send({ totalETB: 600, paymentInstructions: 'Change while review is pending.' }).expect(409);
+  await request(app).get(payment.proofUrl).expect(401);
+  const proof = await agent.get(payment.proofUrl).expect(200);
+  assert.ok(proof.headers['content-type'].includes('application/pdf')); assert.match(proof.headers['content-disposition'], /attachment/);
+  await agent.patch(`/api/payments/${payment.id}`).send({ status: 'rejected' }).expect(400);
+  const rejected = await agent.patch(`/api/payments/${payment.id}`).send({ status: 'rejected', rejectionReason: 'Please send a clearer receipt.' }).expect(200);
+  assert.equal(rejected.body.order.status, 'awaiting_payment');
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const second = await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).attach('proof', png, { filename: 'proof.png', contentType: 'image/png' }).expect(201);
+  const secondPayment = second.body.order.payments.find(item => item.status === 'submitted');
+  const approved = await agent.patch(`/api/payments/${secondPayment.id}`).send({ status: 'approved' }).expect(200);
+  assert.equal(approved.body.order.status, 'paid');
+  await agent.patch(`/api/orders/${initial.id}`).send({ status: 'ready' }).expect(409);
+  await agent.patch(`/api/orders/${initial.id}`).send({ status: 'processing' }).expect(200);
+  await agent.patch(`/api/orders/${initial.id}`).send({ status: 'completed' }).expect(409);
+  await agent.patch(`/api/orders/${initial.id}`).send({ status: 'ready' }).expect(200);
+  await agent.patch(`/api/orders/${initial.id}`).send({ status: 'processing' }).expect(409);
+  const completed = await agent.patch(`/api/orders/${initial.id}`).send({ status: 'completed' }).expect(200);
+  assert.equal(completed.body.order.status, 'completed');
+  await request(app).get(`/api/orders/${initial.id}`).set('X-Order-Token', accessToken).expect(200);
+});
+
+test('configured frontend can preflight the private order-token header', async () => {
+  const corsApp = createApp({ store, config: { ...config, clientOrigin: 'https://store.example' } });
+  const response = await request(corsApp).options('/api/orders/demo')
+    .set('Origin', 'https://store.example')
+    .set('Access-Control-Request-Method', 'GET')
+    .set('Access-Control-Request-Headers', 'x-order-token')
+    .expect(204);
+  assert.match(response.headers['access-control-allow-headers'], /X-Order-Token/i);
 });
 
 test('origin checks reject cross-site mutations and logout revokes the session', async () => {
