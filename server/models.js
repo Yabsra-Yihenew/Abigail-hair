@@ -1,0 +1,37 @@
+import mongoose from 'mongoose';
+
+const options = { versionKey: false, timestamps: true };
+const base = { id: { type: String, required: true, unique: true } };
+const packageItem = new mongoose.Schema({ code: { type: String, required: true }, quantity: { type: Number, required: true, min: 1, max: 20 } }, { _id: false });
+
+const productSchema = new mongoose.Schema({
+  ...base, code: { type: String, required: true, unique: true, uppercase: true }, name: { type: String, required: true }, category: { type: String, required: true },
+  description: String, shortDescription: String, image: String, imageUrl: String, priceETB: { type: Number, default: null }, priceLabel: String, size: String,
+  guide: String, guideTitle: String, guideSteps: [String], guideNote: String, instructions: String, youtubeUrl: String, guideSource: String, verifiedNotes: String,
+  enabled: { type: Boolean, default: true }, stock: { type: Number, default: null }, minimumStock: { type: Number, default: null }, stockUnit: { type: String, default: 'units' }
+}, options);
+
+const packageSchema = new mongoose.Schema({
+  ...base, name: { type: String, required: true }, nameAm: String, label: String, labelAm: String, note: String, noteAm: String,
+  items: { type: [packageItem], required: true }, enabled: { type: Boolean, default: true }
+}, options);
+
+const materialSchema = new mongoose.Schema({
+  ...base, name: { type: String, required: true }, category: String, description: String, quantity: { type: Number, default: null }, unit: String,
+  supplier: String, minimumStock: { type: Number, default: null }, demoExample: { type: Boolean, default: false }
+}, options);
+
+const userSchema = new mongoose.Schema({
+  ...base, username: { type: String, required: true, unique: true, lowercase: true, trim: true }, name: String,
+  passwordHash: { type: String, required: true }, role: { type: String, enum: ['owner'], default: 'owner' }
+}, options);
+
+const metaSchema = new mongoose.Schema({ ...base, value: mongoose.Schema.Types.Mixed }, options);
+
+export const models = {
+  products: mongoose.models.Product || mongoose.model('Product', productSchema),
+  packages: mongoose.models.Package || mongoose.model('Package', packageSchema),
+  materials: mongoose.models.Material || mongoose.model('Material', materialSchema),
+  users: mongoose.models.User || mongoose.model('User', userSchema),
+  meta: mongoose.models.Meta || mongoose.model('Meta', metaSchema)
+};

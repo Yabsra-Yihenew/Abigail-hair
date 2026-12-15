@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap');
+
+.site-header { position: relative; }
+.ahf-language-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: 12px;
+  padding: 3px;
+  border: 1px solid rgba(44, 57, 45, .22);
+  border-radius: 999px;
+  background: rgba(255,255,255,.72);
+  font: 600 12px/1.2 'DM Sans', Arial, sans-serif;
+  white-space: nowrap;
+}
+.ahf-language-toggle button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: transparent;
+  color: #354337;
+  font: inherit;
+  cursor: pointer;
+}
+.ahf-language-toggle button:hover { background: rgba(59, 79, 61, .09); }
+.ahf-language-toggle button.selected,
+.ahf-language-toggle button[aria-pressed="true"] {
+  background: #344736;
+  color: #fff;
+}
+.ahf-language-toggle button:focus-visible { outline: 2px solid #a46d42; outline-offset: 2px; }
+body[data-language="am"] {
+  font-family: 'Noto Sans Ethiopic', 'Noto Sans', Arial, sans-serif;
+  line-height: 1.7;
+}
+body[data-language="am"] h1,
+body[data-language="am"] h2,
+body[data-language="am"] h3,
+body[data-language="am"] button,
+body[data-language="am"] input,
+body[data-language="am"] textarea,
+body[data-language="am"] select,
+body[data-language="am"] label,
+body[data-language="am"] .eyebrow,
+body[data-language="am"] .wordmark { font-family: 'Noto Sans Ethiopic', 'Noto Sans', Arial, sans-serif; }
+body[data-language="am"] .site-header { min-height: 68px; height: auto; flex-wrap: wrap; row-gap: 8px; }
+body[data-language="am"] .site-header nav { flex-wrap: wrap; }
+body[data-language="am"] .site-header.simple .ahf-language-toggle { margin-left: auto; }
+@media (max-width: 720px) {
+  .site-header { height: auto; min-height: 68px; flex-wrap: wrap; row-gap: 7px; padding-top: 10px; padding-bottom: 10px; }
+  .ahf-language-toggle { margin-left: auto; }
+  .site-header nav { order: 3; flex-basis: 100%; justify-content: flex-start; flex-wrap: wrap; }
+  .site-header .cart-toggle { margin-left: 0; }
+  .site-header.simple .ahf-language-toggle { margin-left: auto; }
+  body[data-language="am"] { line-height: 1.8; }
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "id": "demo-material-bottles",
+    "name": "Plastic liquid bottles",
+    "category": "Packaging - Liquid Plastic",
+    "quantity": 500,
+    "unit": "pcs",
+    "supplier": "Local Packaging Supplier",
+    "minimumStock": 100,
+    "description": "Example row from the supplied inventory reference.",
+    "demoExample": true
+  },
+  {
+    "id": "demo-material-jars",
+    "name": "Powder jars",
+    "category": "Packaging - Powder",
+    "quantity": 240,
+    "unit": "pcs",
+    "supplier": "Local Packaging Supplier",
+    "minimumStock": 50,
+    "description": "Example row from the supplied inventory reference.",
+    "demoExample": true
+  },
+  {
+    "id": "demo-material-labels",
+    "name": "Product label stickers",
+    "category": "Sticker",
+    "quantity": 1000,
+    "unit": "pcs",
+    "supplier": "Print Shop",
+    "minimumStock": 200,
+    "description": "Example row from the supplied inventory reference.",
+    "demoExample": true
+  },
+  {
+    "id": "demo-material-rosemary",
+    "name": "Rosemary oil",
+    "category": "Hair Oil Ingredient",
+    "quantity": 35,
+    "unit": "liters",
+    "supplier": "Ingredient Vendor",
+    "minimumStock": 5,
+    "description": "Example row from the supplied inventory reference.",
+    "demoExample": true
+  },
+  {
+    "id": "demo-material-chebe",
+    "name": "Chebe powder",
+    "category": "Hair Oil Ingredient",
+    "quantity": 28,
+    "unit": "kg",
+    "supplier": "Ingredient Vendor",
+    "minimumStock": 30,
+    "description": "Example row from the supplied inventory reference; reorder point is illustrative.",
+    "demoExample": true
+  }
+]

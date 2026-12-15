@@ -1,0 +1,158 @@
+{
+  "products": [
+    {
+      "id": "demo-ahf-oil",
+      "code": "AHF-OIL",
+      "name": "Herbal Treatment Oil",
+      "category": "Treatments",
+      "description": "Abigail Hair Food Treatment Oil. A brand product post shows it used together with the Herbal Powder Mask.",
+      "shortDescription": "The brand shares a routine using Treatment Oil with herbal powders.",
+      "image": "oil",
+      "imageUrl": "assets/treatment-oil-photo.jpg",
+      "priceETB": null,
+      "priceLabel": "Ask for today's price",
+      "size": "",
+      "guide": "guide.html?code=AHF-OIL",
+      "guideTitle": "Treatment Oil with herbal powders",
+      "guideSteps": [
+        "The brand shares the Powder Mask and Treatment Oil together in a product-care post."
+      ],
+      "guideNote": "The post does not give a measured routine for the oil. Check the product package for complete directions.",
+      "instructions": "The brand shares the Powder Mask and Treatment Oil together in a product-care post.",
+      "youtubeUrl": "",
+      "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7705461968827714834",
+      "verifiedNotes": "The official post names the Powder Mask and Treatment Oil together. It does not state amounts, timing, or frequency.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
+      "id": "demo-ahf-mask",
+      "code": "AHF-MASK",
+      "name": "Herbal Powder Mask",
+      "category": "Treatments",
+      "description": "A herbal powder mask with a simple mix, apply, and rinse sequence shared by the brand.",
+      "shortDescription": "A brand-shared herbal mask routine: mix, apply, and rinse.",
+      "image": "mask",
+      "imageUrl": "assets/powder-mask-photo.jpg",
+      "priceETB": null,
+      "priceLabel": "Ask for today's price",
+      "size": "",
+      "guide": "guide.html?code=AHF-MASK",
+      "guideTitle": "Herbal Powder Mask",
+      "guideSteps": [
+        "Mix the powder.",
+        "Apply it.",
+        "Rinse it out."
+      ],
+      "guideNote": "The public post does not specify mixing amounts, application time, or frequency. Follow the directions on your package.",
+      "instructions": "Mix the powder.\nApply it.\nRinse it out.",
+      "youtubeUrl": "",
+      "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7703832807683984647",
+      "verifiedNotes": "The brand's public post lists rice, fenugreek, garlic, onion, ginger, carrot, cloves, and avocado seed. It does not state quantities or timing.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
+      "id": "demo-ahf-butter",
+      "code": "AHF-BUTTER",
+      "name": "Hair Butter",
+      "category": "Moisturize",
+      "description": "A hair butter mentioned in Abigail Hair Food's wash-day care video.",
+      "shortDescription": "The brand's wash-day video mentions hair butter and gentle detangling.",
+      "image": "butter",
+      "imageUrl": "",
+      "priceETB": null,
+      "priceLabel": "Ask for today's price",
+      "size": "",
+      "guide": "guide.html?code=AHF-BUTTER",
+      "guideTitle": "Hair Butter and gentle detangling",
+      "guideSteps": [
+        "The brand video mentions applying hair butter and gently detangling before and after wash day."
+      ],
+      "guideNote": "The video does not specify an amount or timing. Follow the directions on the product package.",
+      "instructions": "The brand video mentions applying hair butter and gently detangling before and after wash day.",
+      "youtubeUrl": "",
+      "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7705903150011616530",
+      "verifiedNotes": "This is a brief description of what the official public video shows; it is not a complete product direction.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    },
+    {
+      "id": "demo-ahf-cream",
+      "code": "AHF-CREAM",
+      "name": "Moisturizer Cream",
+      "category": "Moisturize",
+      "description": "A moisturizing cream in the Abigail Hair Food collection.",
+      "shortDescription": "Ask Abigail Hair Food for the directions for this product.",
+      "image": "cream",
+      "imageUrl": "",
+      "priceETB": null,
+      "priceLabel": "Ask for today's price",
+      "size": "",
+      "guide": "guide.html?code=AHF-CREAM",
+      "guideTitle": "Moisturizer Cream",
+      "guideSteps": [],
+      "guideNote": "Product-specific use directions have not been verified publicly. Check the package or ask the shop.",
+      "instructions": "",
+      "youtubeUrl": "",
+      "guideSource": "",
+      "verifiedNotes": "Product name confirmed by public brand mentions. Follow the directions on the package or ask the brand before use.",
+      "enabled": true,
+      "stock": null,
+      "minimumStock": null,
+      "stockUnit": "units"
+    }
+  ],
+  "packages": [
+    {
+      "id": "pkg-kids",
+      "name": "Kids Package",
+      "nameAm": "የህፃናት ጥቅል",
+      "label": "FOR LITTLE ONES",
+      "labelAm": "ለህፃናት",
+      "note": "Ask the shop for today’s package price. Confirm directions and suitability before use.",
+      "noteAm": "የዛሬውን የጥቅል ዋጋ ሱቁን ይጠይቁ። ከመጠቀምዎ በፊት አጠቃቀሙንና ተስማሚነቱን ያረጋግጡ።",
+      "items": [
+        {
+          "code": "AHF-OIL",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-BUTTER",
+          "quantity": 1
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "pkg-dry",
+      "name": "Dry Hair Package",
+      "nameAm": "ለደረቅ ፀጉር ጥቅል",
+      "label": "MOISTURE CARE",
+      "labelAm": "እርጥበት ሰጪ እንክብካቤ",
+      "note": "Ask the shop for today’s package price.",
+      "noteAm": "የዛሬውን የጥቅል ዋጋ ሱቁን ይጠይቁ።",
+      "items": [
+        {
+          "code": "AHF-OIL",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-BUTTER",
+          "quantity": 1
+        },
+        {
+          "code": "AHF-CREAM",
+          "quantity": 1
+        }
+      ],
+      "enabled": true
+    }
+  ]
+}

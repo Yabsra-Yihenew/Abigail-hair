@@ -1,0 +1,15 @@
+/* React-specific accessibility and state styles. */
+[hidden]{display:none!important}
+button.text-link{border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.cart-drawer:not(.open){visibility:hidden;pointer-events:none}
+.cart-drawer.open{visibility:visible;pointer-events:auto}
+.scrim{cursor:pointer}
+.guide-modal::backdrop{background:rgba(30,39,29,.55)}
+.guide-modal .guide-photo{min-height:260px}
+.guide-modal .guide-detail-layout{align-items:stretch}
+.guide-modal .guide-detail-copy{min-width:0}
+.staff-page .staff-login .notice{min-height:22px}
+.staff-page .staff-card input,.staff-page .staff-card textarea,.staff-page .staff-card select{width:100%}
+.staff-page .staff-card .check-label input{width:20px}
+.staff-page .staff-card .form-actions button{width:auto}
+@media(max-width:700px){.guide-modal .guide-photo{min-height:210px}.staff-page .staff-card .form-actions button{width:100%}}

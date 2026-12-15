@@ -1,0 +1,39 @@
+{
+  "name": "abigail-hair-food-mern",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Abigail Hair Food storefront and staff workspace, migrated to React, Express and MongoDB.",
+  "engines": { "node": ">=20.19" },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "node --watch server/index.js",
+    "dev:client": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "seed": "node server/seed.js",
+    "staff:create": "node server/seed.js --staff-only",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:mongo": "MONGO_TEST=1 node --test --test-concurrency=1 tests/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "2.4.3",
+    "connect-mongo": "6.0.0",
+    "dotenv": "16.6.1",
+    "express": "4.22.3",
+    "express-rate-limit": "7.5.1",
+    "express-session": "1.18.2",
+    "helmet": "8.1.0",
+    "mongoose": "9.13.4",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "7.18.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.7.0",
+    "concurrently": "9.2.5",
+    "mongodb-memory-server": "12.0.0",
+    "supertest": "7.1.4",
+    "vite": "6.4.6"
+  }
+}
