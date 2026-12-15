@@ -80,3 +80,4 @@ The MongoDB integration test downloads a temporary MongoDB binary the first time
 ## Applying to your private repository
 
 Copy the project files into your local clone (or replace the old frontend/backend files), review the changes, and commit/push from your authenticated GitHub account. The original Git history and private files were unavailable here, so no push was attempted. Keep `.env` and any real credentials out of Git.
+.
