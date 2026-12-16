@@ -47,6 +47,33 @@ async function migrateCatalogV2(store, data) {
   await store.put('meta', { id: 'catalog-v2', value: true });
 }
 
+async function migrateCatalogV3(store, data) {
+  if (await store.get('meta', 'catalog-v3')) return;
+  for (const product of data.products) {
+    const existing = await store.get('products', product.id);
+    if (!existing) {
+      await store.insertIfMissing('products', product);
+      continue;
+    }
+    const updated = { ...existing };
+    for (const field of catalogTextFields) updated[field] = product[field];
+    if (existing.enabled === undefined || existing.enabled === null || retiredCatalogIds.has(product.id)) updated.enabled = product.enabled;
+    if (existing.stock === undefined) updated.stock = product.stock ?? null;
+    if (existing.minimumStock === undefined) updated.minimumStock = product.minimumStock ?? null;
+    if (existing.stockUnit === undefined) updated.stockUnit = product.stockUnit || 'units';
+    await store.put('products', updated);
+  }
+  for (const pkg of data.packages) {
+    const existing = await store.get('packages', pkg.id);
+    if (!existing) {
+      await store.insertIfMissing('packages', pkg);
+      continue;
+    }
+    await store.put('packages', { ...existing, ...pkg, enabled: existing.enabled ?? pkg.enabled });
+  }
+  await store.put('meta', { id: 'catalog-v3', value: true });
+}
+
 export async function seedCatalog(store, { force = false, samples = false } = {}) {
   const data = await read('seed.json');
   const marker = await store.get('meta', 'catalog-v1');
@@ -56,6 +83,7 @@ export async function seedCatalog(store, { force = false, samples = false } = {}
     if (!marker) await store.put('meta', { id: 'catalog-v1', value: true });
   }
   await migrateCatalogV2(store, data);
+  await migrateCatalogV3(store, data);
   if (samples && !(await store.get('meta', 'sample-materials-v1'))) {
     for (const material of await read('sample-materials.json')) await store.insertIfMissing('materials', material);
     await store.put('meta', { id: 'sample-materials-v1', value: true });

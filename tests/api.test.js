@@ -26,13 +26,18 @@ test('public catalog and packages include the supplied products without staff-on
   const products = Object.fromEntries(catalog.body.items.map(item => [item.code, item]));
   assert.equal(products['AHF-KIDS-OIL'].priceETB, null); assert.equal(products['AHF-HAIR-OIL'].priceETB, null);
   assert.equal(products['AHF-KIDS-OIL'].priceLabel, '1500 — currency not confirmed'); assert.equal(products['AHF-HAIR-OIL'].priceLabel, '1500 — currency not confirmed');
-  assert.match(products['AHF-KIDS-OIL'].description, /4 months–6 years.*all ages/s); assert.match(products['AHF-KIDS-OIL'].guideNote, /Rozmery free/);
-  assert.equal(products['AHF-OIL'].name, 'Treatment Oil'); assert.equal(products['AHF-OIL'].priceETB, 1200);
-  assert.equal(products['AHF-CLEANSER'].size, '700 g'); assert.equal(products['AHF-CLEANSER'].priceETB, 2200);
-  assert.equal(products['AHF-MASK'].priceETB, 1200); assert.equal(products['AHF-CREAM'].priceETB, 1500);
-  assert.equal(products['AHF-ANTI-DANDRUFF'].priceETB, null); assert.equal(products['AHF-CREAM'].size, '');
+  assert.match(products['AHF-KIDS-OIL'].description, /12-in-1.*2–3 times a week.*4 months–6 years.*all ages/s); assert.match(products['AHF-KIDS-OIL'].guideNote, /Rozmery free/);
+  assert.match(products['AHF-HAIR-OIL'].description, /13-in-1.*adults and children over 6 years.*400 ml/s);
+  assert.equal(products['AHF-OIL'].name, 'Treatment Oil'); assert.equal(products['AHF-OIL'].priceETB, null); assert.equal(products['AHF-OIL'].priceLabel, '1200 — currency not confirmed');
+  assert.match(products['AHF-OIL'].description, /wet hair.*about 3 hours.*exact sequence needs confirmation/s);
+  assert.equal(products['AHF-CLEANSER'].size, '700 g'); assert.equal(products['AHF-CLEANSER'].priceETB, null); assert.equal(products['AHF-CLEANSER'].priceLabel, '2200 — currency not confirmed');
+  assert.match(products['AHF-CLEANSER'].description, /Sidr.*Moringa.*Rice.*Fenugreek.*45–60 minutes/s);
+  assert.equal(products['AHF-MASK'].priceETB, 1200); assert.match(products['AHF-MASK'].description, /300 ml of warm water.*2 hours.*45–90 minutes.*45–60 minutes/s);
+  assert.equal(products['AHF-CREAM'].priceETB, 1500); assert.equal(products['AHF-CREAM'].size, '');
+  assert.match(products['AHF-CREAM'].description, /How to use.*200 g.*200 ml/s);
+  assert.equal(products['AHF-ANTI-DANDRUFF'].priceETB, null); assert.match(products['AHF-ANTI-DANDRUFF'].description, /400 ml.*Onion.*2–3 times per week.*no need to wash it out/s);
   assert.match(products['AHF-OIL'].guideNote, /wet hair.*3 hours/s);
-  assert.match(products['AHF-MASK'].guideNote, /45–60 minutes.*45–90 minutes/s);
+  assert.match(products['AHF-MASK'].guideNote, /45–90 minutes.*45–60 minutes/s);
   assert.match(products['AHF-CREAM'].guideNote, /200 g.*200 ml/s);
   assert.equal(catalog.body.items.some(item => item.code === 'AHF-BUTTER'), false);
   assert.equal(products['AHF-OIL'].imageUrl, 'assets/treatment-oil-photo.jpg');
@@ -47,7 +52,7 @@ test('public catalog and packages include the supplied products without staff-on
   assert.deepEqual(packageItems['pkg-anti-dandruff'], ['AHF-ANTI-DANDRUFF', 'AHF-OIL', 'AHF-MASK', 'AHF-CLEANSER']);
   assert.deepEqual(packageItems['pkg-build-up'], ['AHF-CLEANSER']);
   const adultPackage = packages.body.items.find(pkg => pkg.id === 'pkg-adult-coily');
-  assert.match(adultPackage.name, /over 6 years/); assert.match(adultPackage.note, /6\+ years.*over 6 years/);
+  assert.match(adultPackage.name, /over 6 years/); assert.match(adultPackage.note, /package guidance is for people over 6 years/);
   const legacy = await request(app).get('/products.json').expect(200); assert.equal(legacy.body.length, 7);
 });
 
@@ -62,13 +67,32 @@ test('catalog v2 updates seeded content while preserving stock and disabling ret
 
   await seedCatalog(legacy);
   const oil = await legacy.get('products', 'demo-ahf-oil');
-  assert.equal(oil.name, 'Treatment Oil'); assert.equal(oil.priceETB, 1200); assert.equal(oil.stock, 7); assert.equal(oil.minimumStock, 2); assert.equal(oil.enabled, true);
+  assert.equal(oil.name, 'Treatment Oil'); assert.equal(oil.priceETB, null); assert.equal(oil.priceLabel, '1200 — currency not confirmed'); assert.equal(oil.stock, 7); assert.equal(oil.minimumStock, 2); assert.equal(oil.enabled, true);
   const kidsOil = await legacy.get('products', 'demo-ahf-kids-oil');
   assert.equal(kidsOil.priceETB, null); assert.equal(kidsOil.priceLabel, '1500 — currency not confirmed');
   assert.equal((await legacy.get('products', 'demo-ahf-butter')).enabled, false);
   assert.equal((await legacy.get('packages', 'pkg-kids')).enabled, false);
   assert.equal((await legacy.get('packages', 'pkg-dry')).enabled, false);
   assert.equal((await legacy.list('packages')).filter(pkg => pkg.enabled !== false).length, 7);
+});
+
+test('catalog v3 refreshes existing v2 product copy and packages without resetting stock or enabled state', async () => {
+  const migrated = createStore('memory');
+  await migrated.put('meta', { id: 'catalog-v1', value: true });
+  await migrated.put('meta', { id: 'catalog-v2', value: true });
+  await migrated.put('products', { id: 'demo-ahf-oil', code: 'AHF-OIL', name: 'Stale v2 Treatment Oil', category: 'Treatments', description: 'Stale v2 product copy', guideSteps: ['Stale step'], enabled: false, stock: 13, minimumStock: 3, stockUnit: 'bottles' });
+  await migrated.put('packages', { id: 'pkg-kids-coily', name: 'Stale v2 Kids Package', items: [], enabled: false });
+
+  await seedCatalog(migrated);
+  const oil = await migrated.get('products', 'demo-ahf-oil');
+  assert.equal(oil.name, 'Treatment Oil');
+  assert.match(oil.description, /exact sequence needs confirmation/);
+  assert.equal(oil.guideSteps[0], 'Apply to wet hair before washing.');
+  assert.equal(oil.stock, 13); assert.equal(oil.minimumStock, 3); assert.equal(oil.stockUnit, 'bottles'); assert.equal(oil.enabled, false);
+  const kidsPackage = await migrated.get('packages', 'pkg-kids-coily');
+  assert.equal(kidsPackage.name, 'Kids Coily & Curly Hair Package (2–6 years)');
+  assert.equal(kidsPackage.enabled, false);
+  assert.equal((await migrated.get('meta', 'catalog-v3')).value, true);
 });
 
 test('staff routes require authentication and login sets an HTTP-only session cookie', async () => {
