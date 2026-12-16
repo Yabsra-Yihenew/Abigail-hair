@@ -7,7 +7,7 @@ A working React + Express + MongoDB project reconstructed from the public storef
 - **React 18 + Vite:** home, shop, product guides, contact, customer order/payment pages, and staff workspace; English/Amharic toggle and responsive layout.
 - **Node.js + Express:** `/api` endpoints, input validation, staff authentication, HTTP-only sessions, rate limiting, private proof uploads, and static hosting for the built client.
 - **MongoDB + Mongoose:** products, packages, materials, orders, payment records, staff accounts, sessions, and private payment proofs in GridFS. The current product descriptions, supplied prices, use directions, and package contents are seeded from the shop-provided catalog. Two oil prices are shown without a confirmed currency; the other four supplied prices are listed in ETB. Sample materials are opt-in.
-- The recovered public CSS, translations, and two product photos are included. Google Fonts are self-hosted with their OFL licenses. The original browser-only demo adapter and its public demo password hash are **not** included.
+- The recovered public CSS, translations, and two product photos are included. Google Fonts are self-hosted with their OFL licenses. The original browser-only demo adapter and its public demo password hash are **not** included. A separate fictional sample admin panel is available at `/admin?demo=1`; it stores demo edits only in the current browser and never changes live shop data.
 
 ## Run locally
 
@@ -21,6 +21,7 @@ npm run dev
 
 - Frontend: `http://localhost:3000`
 - API: `http://localhost:4000/api`
+- The browser-only sample admin opens at `http://localhost:3000/admin?demo=1` (or use **Open browser-only demo** from `/admin`). It uses fictional sample data in this browser's `localStorage`; it has no login protection and cannot read or change the real store. Do not enter real customer or business data there.
 - Without `MONGODB_URI`, development uses an explicitly labeled **in-memory** store, including orders and payment files. It resets when the API stops; it is not a production database. Production requires MongoDB; proof files are stored privately in GridFS and served only to staff.
 - Set `MONGODB_URI` to a local MongoDB instance or MongoDB Atlas for persistent data. The catalog is seeded automatically; a one-time catalog v2 migration refreshes the supplied product copy and packages while preserving stock counts and staff-enabled settings, except that the retained legacy Hair Butter record is hidden for staff review. To seed manually: `npm run seed`. Optional local MongoDB: `docker compose up -d mongo` (data is kept in a named volume).
 - To enable staff access, set `STAFF_USERNAME`, `STAFF_PASSWORD`, and a strong `SESSION_SECRET` in `.env`. For production, passwords must be at least 12 characters and the session secret at least 32. An existing staff account is never overwritten by seeding. Run `npm run staff:create` to provision it explicitly.
