@@ -21,6 +21,9 @@ export function getConfig(env = process.env) {
     cookieSameSite: env.COOKIE_SAME_SITE || (env.CLIENT_ORIGIN ? 'none' : 'lax'),
     trustProxy: env.TRUST_PROXY === undefined ? (production ? 1 : false) : (env.TRUST_PROXY === 'false' ? false : Number(env.TRUST_PROXY) || env.TRUST_PROXY),
     clientOrigin: env.CLIENT_ORIGIN || '',
+    telegramBotToken: String(env.TELEGRAM_BOT_TOKEN || '').trim(),
+    telegramAdminChatId: String(env.TELEGRAM_ADMIN_CHAT_ID || '').trim(),
+    publicAppUrl: String(env.PUBLIC_APP_URL || '').trim(),
     test: env.NODE_ENV === 'test'
   };
 }

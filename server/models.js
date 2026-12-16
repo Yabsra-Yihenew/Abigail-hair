@@ -26,6 +26,29 @@ const userSchema = new mongoose.Schema({
   passwordHash: { type: String, required: true }, role: { type: String, enum: ['owner'], default: 'owner' }
 }, options);
 
+const orderLine = new mongoose.Schema({
+  productId: { type: String, required: true }, code: { type: String, required: true }, name: { type: String, required: true },
+  quantity: { type: Number, required: true, min: 1, max: 20 }
+}, { _id: false });
+
+const orderSchema = new mongoose.Schema({
+  ...base, accessTokenHash: { type: String, required: true, unique: true, index: true },
+  customer: { name: { type: String, required: true }, phone: { type: String, required: true } },
+  items: { type: [orderLine], required: true }, totalETB: { type: Number, default: null, min: 0 },
+  paymentInstructions: { type: String, default: '' },
+  status: { type: String, enum: ['pending_review', 'awaiting_payment', 'payment_submitted', 'paid', 'processing', 'ready', 'completed', 'cancelled'], default: 'pending_review' },
+  adminNote: { type: String, default: '' }
+}, options);
+
+const paymentSchema = new mongoose.Schema({
+  ...base, orderId: { type: String, required: true, index: true }, fileId: { type: String, required: true },
+  mimeType: { type: String, required: true, enum: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] },
+  originalName: { type: String, required: true, maxlength: 120 }, size: { type: Number, required: true, min: 1, max: 5 * 1024 * 1024 },
+  amountETB: { type: Number, default: null, min: 0 },
+  status: { type: String, enum: ['submitted', 'approved', 'rejected'], default: 'submitted' },
+  rejectionReason: { type: String, default: '' }, reviewedAt: { type: Date, default: null }
+}, options);
+
 const metaSchema = new mongoose.Schema({ ...base, value: mongoose.Schema.Types.Mixed }, options);
 
 export const models = {
@@ -33,5 +56,7 @@ export const models = {
   packages: mongoose.models.Package || mongoose.model('Package', packageSchema),
   materials: mongoose.models.Material || mongoose.model('Material', materialSchema),
   users: mongoose.models.User || mongoose.model('User', userSchema),
+  orders: mongoose.models.Order || mongoose.model('Order', orderSchema),
+  payments: mongoose.models.Payment || mongoose.model('Payment', paymentSchema),
   meta: mongoose.models.Meta || mongoose.model('Meta', metaSchema)
 };

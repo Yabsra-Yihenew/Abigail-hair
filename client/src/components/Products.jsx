@@ -13,7 +13,7 @@ export function Art({ product, kind = 'home' }) {
 
 export function HomeProduct({ product }) {
   const { t } = useLanguage();
-  return <article className="home-product-card"><Link className="home-product-image" to={`/shop?code=${encodeURIComponent(product.code)}`} aria-label={`${t('See')} ${t(product.name)} ${t('in the shop')}`}><Art product={product}/></Link><div className="home-product-copy"><p className="product-category"><T>{product.category || 'Hair care'}</T></p><h3><T>{product.name}</T></h3><p><T>{product.shortDescription || product.description}</T></p><div className="home-product-actions"><span><T>Ask for today’s price</T></span><Link to={`/shop?code=${encodeURIComponent(product.code)}`}><T>See product</T> <span aria-hidden="true">↗</span></Link></div></div></article>;
+  return <article className="home-product-card"><Link className="home-product-image" to={`/shop?code=${encodeURIComponent(product.code)}`} aria-label={`${t('See')} ${t(product.name)} ${t('in the shop')}`}><Art product={product}/></Link><div className="home-product-copy"><p className="product-category"><T>{product.category || 'Hair care'}</T></p><h3><T>{product.name}</T></h3><p><T>{product.shortDescription || product.description}</T></p><div className="home-product-actions"><span><T>{price(product)}</T></span><Link to={`/shop?code=${encodeURIComponent(product.code)}`}><T>See product</T> <span aria-hidden="true">↗</span></Link></div></div></article>;
 }
 
 export function ShopProduct({ product }) {
@@ -22,12 +22,12 @@ export function ShopProduct({ product }) {
 }
 
 export function PackageGrid({ id = 'package-feedback' }) {
-  const { packages, products, loading, error, addPackage, setNotice } = useStore();
+  const { packages, products, packagesLoading, packagesError, addPackage, setNotice } = useStore();
   const { language, t } = useLanguage();
   const local = (item, key) => language === 'am' ? (item[`${key}Am`] || item[key] || '') : (item[key] || '');
   const valid = packages.filter(pkg => pkg.enabled !== false && pkg.items?.length && pkg.items.every(item => products.some(product => product.code === item.code && product.enabled !== false)));
-  if (loading) return <div className="bundle-grid"><div className="loading-state"><T>Loading packages…</T></div></div>;
-  if (error) return <div className="bundle-grid"><p className="empty-state"><T>Packages could not be loaded.</T></p></div>;
+  if (packagesLoading) return <div className="bundle-grid"><div className="loading-state"><T>Loading packages…</T></div></div>;
+  if (packagesError) return <div className="bundle-grid"><p className="empty-state"><T>Packages could not be loaded.</T></p></div>;
   return <><div className="bundle-grid" data-package-grid>{valid.length ? valid.map(pkg => {
     const selected = pkg.items.map(item => ({ item, product: products.find(p => p.code === item.code) }));
     const name = local(pkg, 'name'), label = local(pkg, 'label') || t('HAIR-CARE SETS'), note = local(pkg, 'note') || t('Ask the shop for today’s package price.');

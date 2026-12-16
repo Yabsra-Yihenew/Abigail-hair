@@ -11,6 +11,7 @@ import './styles/language.css';
 import './styles/guide.css';
 import './styles/order.css';
 import './styles/staff.css';
+import './styles/orders.css';
 import './styles/store.css';
 import './styles/app.css';
 

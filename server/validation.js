@@ -93,7 +93,7 @@ export function validatePackage(value = {}, existing = {}) {
 
 export function validateGuide(value = {}, existing = {}) {
   const changes = {};
-  if (typeof value.shortDescription === 'string') { changes.shortDescription = text(value.shortDescription, 500); changes.description = changes.shortDescription; }
+  if (typeof value.shortDescription === 'string') changes.shortDescription = text(value.shortDescription, 500);
   if (typeof value.guideTitle === 'string') changes.guideTitle = text(value.guideTitle, 120);
   if (typeof value.instructions === 'string') { changes.instructions = text(value.instructions, 4000); changes.guideSteps = changes.instructions.split(/\n+/).map(x => x.trim()).filter(Boolean); }
   if (Array.isArray(value.guideSteps)) changes.guideSteps = list(value.guideSteps);

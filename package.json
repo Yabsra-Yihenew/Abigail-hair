@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Abigail Hair Food storefront and staff workspace, migrated to React, Express and MongoDB.",
-  "engines": { "node": ">=20.19" },
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "concurrently -k -n api,web -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "node --watch server/index.js",
@@ -25,6 +27,7 @@
     "express-session": "1.18.2",
     "helmet": "8.1.0",
     "mongoose": "9.13.4",
+    "multer": "^2.5.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "react-router-dom": "7.18.7"
