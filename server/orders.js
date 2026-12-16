@@ -63,6 +63,13 @@ const allowedTypes = {
   'application/pdf': { extension: 'pdf', matches: buffer => buffer.length >= 5 && buffer.toString('ascii', 0, 5) === '%PDF-' }
 };
 
+export function validatePaymentMethod(value) {
+  if (value === undefined || value === null || value === '') return 'unknown';
+  const method = String(value).trim().toLowerCase();
+  if (!['bank', 'telebirr'].includes(method)) throw new ApiError(400, 'invalid_payment_method', 'Choose bank transfer or Telebirr.');
+  return method;
+}
+
 export function paymentProofType(mimeType) { return allowedTypes[mimeType] || null; }
 
 export function validatePaymentProof(file) {
@@ -86,6 +93,7 @@ export function publicOrder(order, payments = []) {
     payments: payments.map(payment => ({
       id: payment.id,
       amountETB: payment.amountETB ?? null,
+      paymentMethod: payment.paymentMethod || 'unknown',
       status: payment.status,
       rejectionReason: payment.status === 'rejected' ? payment.rejectionReason || '' : '',
       mimeType: payment.mimeType,
@@ -101,6 +109,7 @@ export function adminOrder(order, payments = []) {
     payments: payments.map(payment => ({
       id: payment.id,
       amountETB: payment.amountETB ?? null,
+      paymentMethod: payment.paymentMethod || 'unknown',
       status: payment.status,
       rejectionReason: payment.rejectionReason || '',
       mimeType: payment.mimeType,

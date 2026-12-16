@@ -16,6 +16,8 @@ test('browser admin demo starts with fictional sample data', () => {
   assert.equal(data.products.length, 5);
   assert.equal(data.materials.every(item => item.demoExample), true);
   assert.equal(data.orders.every(order => order.id.startsWith('DEMO-')), true);
+  assert.equal(data.payments.length, 2);
+  assert.equal(data.payments.map(payment => payment.paymentMethod).sort().join(','), 'bank,telebirr');
 });
 
 test('browser admin demo saves and reloads edits in its own storage key', () => {

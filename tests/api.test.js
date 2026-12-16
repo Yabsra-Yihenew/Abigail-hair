@@ -120,9 +120,10 @@ test('customers create orders, upload private payment proofs, and staff review t
   await request(app).get('/api/orders').expect(401);
   await agent.patch(`/api/orders/${initial.id}`).send({ totalETB: 500, paymentInstructions: 'Transfer to the shop account and use the order reference.' }).expect(200);
   await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).field('amountETB', '500').attach('proof', Buffer.from('not-a-pdf'), { filename: 'receipt.pdf', contentType: 'application/pdf' }).expect(400);
-  const upload = await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).field('amountETB', '500').attach('proof', Buffer.from('%PDF-1.4 receipt'), { filename: 'bank-slip.pdf', contentType: 'application/pdf' }).expect(201);
-  assert.equal(upload.body.order.status, 'payment_submitted'); assert.equal(upload.body.order.payments[0].status, 'submitted');
-  assert.equal(notifications.length, 1); assert.equal(notifications[0].order.id, initial.id);
+  await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).field('paymentMethod', 'cash').attach('proof', Buffer.from('%PDF-1.4 receipt'), { filename: 'invalid-method.pdf', contentType: 'application/pdf' }).expect(400);
+  const upload = await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).field('amountETB', '500').field('paymentMethod', 'bank').attach('proof', Buffer.from('%PDF-1.4 receipt'), { filename: 'bank-slip.pdf', contentType: 'application/pdf' }).expect(201);
+  assert.equal(upload.body.order.status, 'payment_submitted'); assert.equal(upload.body.order.payments[0].status, 'submitted'); assert.equal(upload.body.order.payments[0].paymentMethod, 'bank');
+  assert.equal(notifications.length, 1); assert.equal(notifications[0].order.id, initial.id); assert.equal(notifications[0].payment.paymentMethod, 'bank');
   const adminOrders = await agent.get('/api/orders').expect(200);
   assert.equal(adminOrders.body.counts.pendingPaymentProofs, 1);
   const payment = adminOrders.body.items.find(item => item.id === initial.id).payments[0];
@@ -136,8 +137,9 @@ test('customers create orders, upload private payment proofs, and staff review t
   const rejected = await agent.patch(`/api/payments/${payment.id}`).send({ status: 'rejected', rejectionReason: 'Please send a clearer receipt.' }).expect(200);
   assert.equal(rejected.body.order.status, 'awaiting_payment');
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  const second = await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).attach('proof', png, { filename: 'proof.png', contentType: 'image/png' }).expect(201);
+  const second = await request(app).post(`/api/orders/${initial.id}/payments`).set('X-Order-Token', accessToken).field('paymentMethod', 'telebirr').attach('proof', png, { filename: 'proof.png', contentType: 'image/png' }).expect(201);
   const secondPayment = second.body.order.payments.find(item => item.status === 'submitted');
+  assert.equal(secondPayment.paymentMethod, 'telebirr');
   const approved = await agent.patch(`/api/payments/${secondPayment.id}`).send({ status: 'approved' }).expect(200);
   assert.equal(approved.body.order.status, 'paid');
   await agent.patch(`/api/orders/${initial.id}`).send({ status: 'ready' }).expect(409);

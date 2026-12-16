@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { authenticate, publicUser, requireStaff } from './auth.js';
 import { notifyPaymentProof } from './notifications.js';
-import { adminOrder, hashOrderToken, hasOrderToken, MAX_PAYMENT_PROOF_BYTES, newOrderToken, parsePositiveAmount, paymentProofType, publicOrder, snapshotOrderItems, validateOrderRequest, validatePaymentProof } from './orders.js';
+import { adminOrder, hashOrderToken, hasOrderToken, MAX_PAYMENT_PROOF_BYTES, newOrderToken, parsePositiveAmount, paymentProofType, validatePaymentMethod, publicOrder, snapshotOrderItems, validateOrderRequest, validatePaymentProof } from './orders.js';
 import { ApiError, validateGuide, validateMaterial, validatePackage, validateProduct } from './validation.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,7 +22,7 @@ const publicProduct = p => {
 const guide = p => ({ itemId: p.id, productId: p.id, id: p.id, code: p.code, name: p.name, category: p.category, description: p.shortDescription || p.description || '', shortDescription: p.shortDescription || p.description || '', guideTitle: p.guideTitle || 'How to use', instructions: p.instructions || '', guideSteps: Array.isArray(p.guideSteps) ? p.guideSteps : [], guideNote: p.guideNote || '', youtubeUrl: p.youtubeUrl || '', guideSource: p.guideSource || '', verifiedNotes: p.verifiedNotes || '', imageUrl: p.imageUrl || '' });
 const proofUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_PAYMENT_PROOF_BYTES, files: 1, fields: 1, parts: 2, fieldNameSize: 80, fieldSize: 64 },
+  limits: { fileSize: MAX_PAYMENT_PROOF_BYTES, files: 1, fields: 2, parts: 3, fieldNameSize: 80, fieldSize: 64 },
   fileFilter: (_req, file, done) => paymentProofType(file.mimetype) ? done(null, true) : done(new ApiError(400, 'invalid_payment_proof', 'Upload a JPG, PNG, WebP image, or PDF receipt.'))
 });
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object || {}, key);
@@ -242,13 +242,14 @@ export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
     const file = req.file;
     const proofType = validatePaymentProof(file);
     const amountETB = req.body?.amountETB === undefined || req.body.amountETB === '' ? null : parsePositiveAmount(req.body.amountETB);
+    const paymentMethod = validatePaymentMethod(req.body?.paymentMethod);
     const id = crypto.randomUUID();
     const originalName = path.basename(String(file.originalname || 'receipt')).replace(/[\\/\r\n"]/g, '').slice(0, 120) || 'receipt';
     const fileId = await store.saveFile({ buffer: file.buffer, filename: `${id}.${proofType.extension}`, metadata: { paymentId: id, orderId: req.customerOrder.id, mimeType: file.mimetype } });
     const now = timestamp();
     const payment = {
       id, orderId: req.customerOrder.id, fileId, mimeType: file.mimetype, originalName, size: file.size,
-      amountETB, status: 'submitted', rejectionReason: '', reviewedAt: null, createdAt: now, updatedAt: now
+      amountETB, paymentMethod, status: 'submitted', rejectionReason: '', reviewedAt: null, createdAt: now, updatedAt: now
     };
     const updatedOrder = { ...req.customerOrder, status: 'payment_submitted', updatedAt: now };
     let savedPayment = false;
@@ -313,7 +314,7 @@ export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
   app.use((error, _req, res, _next) => {
     if (error instanceof multer.MulterError) {
       const tooLarge = error.code === 'LIMIT_FILE_SIZE';
-      return res.status(tooLarge ? 413 : 400).json({ error: tooLarge ? 'payment_proof_too_large' : 'invalid_upload', message: tooLarge ? 'Payment proof must be 5 MB or smaller.' : 'Upload one payment proof file and no more than one optional amount field.' });
+      return res.status(tooLarge ? 413 : 400).json({ error: tooLarge ? 'payment_proof_too_large' : 'invalid_upload', message: tooLarge ? 'Payment proof must be 5 MB or smaller.' : 'Upload one payment proof, a valid payment method, and an optional amount.' });
     }
     if (error?.type === 'entity.parse.failed') return res.status(400).json({ error: 'invalid_json', message: 'Send valid JSON.' });
     if (error?.code === 11000) return res.status(409).json({ error: 'duplicate', message: 'This record already exists.' });
