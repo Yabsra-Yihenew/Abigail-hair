@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import express from 'express';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -8,10 +9,10 @@ import mongoose from 'mongoose';
 import multer from 'multer';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { authenticate, publicUser, requireStaff } from './auth.js';
-import { notifyPaymentProof } from './notifications.js';
+import { authenticate, publicUser, requireOwner, requireStaff } from './auth.js';
+import { notifyPaymentProof, testTelegramBot } from './notifications.js';
 import { adminOrder, hashOrderToken, hasOrderToken, MAX_PAYMENT_PROOF_BYTES, newOrderToken, parsePositiveAmount, paymentProofType, validatePaymentMethod, publicOrder, snapshotOrderItems, validateOrderRequest, validatePaymentProof } from './orders.js';
-import { ApiError, validateGuide, validateMaterial, validatePackage, validateProduct } from './validation.js';
+import { ApiError, validateChannelPost, validateGuide, validateMaterial, validatePackage, validateProduct, validateStaffAccount, validateStaffProfile } from './validation.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -28,7 +29,7 @@ const proofUpload = multer({
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object || {}, key);
 const timestamp = () => new Date().toISOString();
 
-export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
+export function createApp({ store, config, sessionStore, notifyAdmin, telegramTester = testTelegramBot } = {}) {
   const app = express();
   if (config.trustProxy) app.set('trust proxy', config.trustProxy);
   app.disable('x-powered-by');
@@ -55,12 +56,14 @@ export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
 
   const router = express.Router();
   const staff = requireStaff(store);
+  const owner = requireOwner(store);
   const catalogOrder = new Map(['AHF-KIDS-OIL', 'AHF-HAIR-OIL', 'AHF-OIL', 'AHF-CLEANSER', 'AHF-MASK', 'AHF-CREAM', 'AHF-ANTI-DANDRUFF'].map((code, index) => [code, index]));
   const getCatalog = async () => (await store.list('products')).filter(p => p.enabled !== false).sort((a, b) => (catalogOrder.get(a.code) ?? 1000) - (catalogOrder.get(b.code) ?? 1000) || a.name.localeCompare(b.name));
-  const staffReady = async () => Boolean(config.secret && (config.staff || (await store.list('users')).length));
+  const staffReady = async () => Boolean(config.secret && (config.staff || (await store.list('users')).some(user => user.enabled !== false)));
   const loginLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_attempts', message: 'Too many sign-in attempts. Try again later.' }) });
   const orderCreateLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_orders', message: 'Too many order requests. Try again later.' }) });
   const paymentUploadLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 6, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_payment_uploads', message: 'Too many payment uploads. Try again later.' }) });
+  const telegramTestLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 3, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_telegram_tests', message: 'Too many Telegram checks. Try again later.' }) });
   const sendPaymentNotice = notifyAdmin || ((order, payment) => notifyPaymentProof(config, { order, payment }));
   const orderPayments = orderId => store.listBy('payments', 'orderId', orderId);
   const requireCustomerOrder = asyncRoute(async (req, _res, next) => {
@@ -82,8 +85,26 @@ export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
   router.get('/auth/me', asyncRoute(async (req, res) => {
     if (!req.session.userId) throw new ApiError(401, 'unauthorized', 'Sign in to continue.');
     const user = await store.get('users', req.session.userId);
-    if (!user) throw new ApiError(401, 'unauthorized', 'Sign in to continue.');
+    if (!user || user.enabled === false || Number(req.session.credentialVersion || 0) !== Number(user.credentialVersion || 0)) throw new ApiError(401, 'unauthorized', 'Sign in to continue.');
     res.json({ user: publicUser(user) });
+  }));
+  router.put('/auth/profile', staff, asyncRoute(async (req, res) => {
+    const profile = validateStaffProfile(req.body);
+    const user = await store.get('users', req.session.userId);
+    if (!user || user.enabled === false || Number(req.session.credentialVersion || 0) !== Number(user.credentialVersion || 0)) throw new ApiError(401, 'unauthorized', 'Sign in to continue.');
+    if (profile.currentPassword && !(await bcrypt.compare(profile.currentPassword, user.passwordHash))) throw new ApiError(400, 'incorrect_current_password', 'Your current password is incorrect.');
+    if (profile.username) {
+      const duplicate = await store.find('users', 'username', profile.username);
+      if (duplicate && duplicate.id !== user.id) throw new ApiError(409, 'duplicate_username', 'That username is already in use.');
+    }
+    const updated = { ...user, ...(profile.name ? { name: profile.name } : {}), ...(profile.username ? { username: profile.username } : {}), updatedAt: timestamp() };
+    if (profile.newPassword) {
+      updated.passwordHash = await bcrypt.hash(profile.newPassword, 12);
+      updated.credentialVersion = Number(user.credentialVersion || 0) + 1;
+    }
+    const saved = await store.put('users', updated);
+    if (profile.newPassword) req.session.credentialVersion = Number(saved.credentialVersion || 0);
+    res.json({ user: publicUser(saved) });
   }));
   router.post('/auth/login', loginLimit, asyncRoute(async (req, res) => {
     if (!(await staffReady())) throw new ApiError(503, 'setup_required', 'Secure staff access is not configured yet.');
@@ -91,13 +112,53 @@ export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
     const password = String(req.body?.password || '');
     if (!username || username.length > 100 || !password || password.length > 1024) throw new ApiError(400, 'invalid_credentials', 'Enter a username and password.');
     const user = await authenticate(store, username, password);
+    const account = await store.get('users', user.id);
     await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
     req.session.userId = user.id;
+    req.session.credentialVersion = Number(account?.credentialVersion || 0);
     res.json({ user });
   }));
   router.post('/auth/logout', (req, res, next) => req.session.destroy(error => {
     if (error) return next(error);
     res.clearCookie('ahf.sid', { path: '/', httpOnly: true, sameSite: config.cookieSameSite, secure: config.cookieSecure });
+    res.json({ ok: true });
+  }));
+
+  router.get('/staff/users', owner, asyncRoute(async (_req, res) => {
+    const users = (await store.list('users')).sort((a, b) => String(a.name || a.username).localeCompare(String(b.name || b.username)));
+    res.json({ items: users.map(publicUser) });
+  }));
+  router.post('/staff/users', owner, asyncRoute(async (req, res) => {
+    const account = validateStaffAccount(req.body);
+    if (await store.find('users', 'username', account.username)) throw new ApiError(409, 'duplicate_username', 'That username is already in use.');
+    const saved = await store.put('users', { username: account.username, name: account.name, role: 'staff', enabled: account.enabled, passwordHash: await bcrypt.hash(account.password, 12) });
+    res.status(201).json({ user: publicUser(saved) });
+  }));
+  router.patch('/staff/users/:id', owner, asyncRoute(async (req, res) => {
+    const existing = await store.get('users', req.params.id);
+    if (!existing) throw new ApiError(404, 'staff_user_not_found', 'Staff account not found.');
+    if (existing.role === 'owner') throw new ApiError(403, 'protected_owner', 'Owner accounts cannot be changed from staff management.');
+    const account = validateStaffAccount(req.body, existing);
+    if (account.username) {
+      const duplicate = await store.find('users', 'username', account.username);
+      if (duplicate && duplicate.id !== existing.id) throw new ApiError(409, 'duplicate_username', 'That username is already in use.');
+    }
+    const accessChanged = account.enabled !== undefined && account.enabled !== (existing.enabled !== false);
+    const updated = {
+      ...existing, ...account,
+      ...(account.password ? { passwordHash: await bcrypt.hash(account.password, 12) } : {}),
+      ...(account.password || accessChanged ? { credentialVersion: Number(existing.credentialVersion || 0) + 1 } : {}),
+      updatedAt: timestamp()
+    };
+    delete updated.password;
+    const saved = await store.put('users', updated);
+    res.json({ user: publicUser(saved) });
+  }));
+  router.delete('/staff/users/:id', owner, asyncRoute(async (req, res) => {
+    const existing = await store.get('users', req.params.id);
+    if (!existing) throw new ApiError(404, 'staff_user_not_found', 'Staff account not found.');
+    if (existing.role === 'owner' || existing.id === req.staff.id) throw new ApiError(403, 'protected_owner', 'Owner accounts cannot be removed from staff management.');
+    await store.remove('users', existing.id);
     res.json({ ok: true });
   }));
 
@@ -169,6 +230,42 @@ export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
   }));
   router.delete('/packages/:id', staff, asyncRoute(async (req, res) => {
     if (!(await store.remove('packages', req.params.id))) throw new ApiError(404, 'package_not_found', 'Package not found.');
+    res.json({ ok: true });
+  }));
+
+  router.get('/staff/telegram/status', owner, (_req, res) => {
+    const botTokenConfigured = Boolean(config.telegramBotToken);
+    const adminChatConfigured = Boolean(config.telegramAdminChatId);
+    res.json({ botTokenConfigured, adminChatConfigured, notificationsConfigured: botTokenConfigured && adminChatConfigured });
+  });
+  router.post('/staff/telegram/test', owner, telegramTestLimit, asyncRoute(async (_req, res) => {
+    if (!config.telegramBotToken || !config.telegramAdminChatId) throw new ApiError(503, 'telegram_not_configured', 'Set TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT_ID on the API server first.');
+    try {
+      const result = await telegramTester(config);
+      res.json({ ok: true, testedAt: timestamp(), botUsername: String(result?.botUsername || '').slice(0, 64) });
+    } catch {
+      throw new ApiError(502, 'telegram_test_failed', 'Telegram did not accept the test message. Check the server bot token, admin chat ID, and network access.');
+    }
+  }));
+
+  router.get('/staff/channel-posts', owner, asyncRoute(async (_req, res) => {
+    const items = (await store.list('posts')).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    res.json({ items });
+  }));
+  router.post('/staff/channel-posts', owner, asyncRoute(async (req, res) => {
+    const post = validateChannelPost(req.body);
+    const saved = await store.put('posts', { ...post, createdBy: req.staff.name || req.staff.username, createdAt: timestamp(), updatedAt: timestamp() });
+    res.status(201).json({ item: saved });
+  }));
+  router.patch('/staff/channel-posts/:id', owner, asyncRoute(async (req, res) => {
+    const existing = await store.get('posts', req.params.id);
+    if (!existing) throw new ApiError(404, 'channel_post_not_found', 'Post draft not found.');
+    const post = validateChannelPost(req.body, existing);
+    const saved = await store.put('posts', { ...existing, ...post, updatedAt: timestamp() });
+    res.json({ item: saved });
+  }));
+  router.delete('/staff/channel-posts/:id', owner, asyncRoute(async (req, res) => {
+    if (!(await store.remove('posts', req.params.id))) throw new ApiError(404, 'channel_post_not_found', 'Post draft not found.');
     res.json({ ok: true });
   }));
 
