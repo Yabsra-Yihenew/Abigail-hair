@@ -3,7 +3,10 @@ import { apiUrl } from '../lib/api';
 import { T, useLanguage } from '../context/LanguageContext';
 
 const money = (value, language = 'en') => value == null || value === '' ? '—' : `ETB ${Number(value).toLocaleString(language === 'am' ? 'am-ET' : 'en-ET', { maximumFractionDigits: 2 })}`;
-const shortId = order => String(order.id || '').slice(0, 8).toUpperCase();
+const shortId = order => {
+  const id = String(order.id || '').toUpperCase();
+  return id.length <= 12 ? id : id.slice(0, 8);
+};
 const methodName = method => method === 'telebirr' ? 'Telebirr' : method === 'bank' ? 'Bank transfer' : 'Not provided (older receipt)';
 const paymentStatus = status => status === 'submitted' ? 'Waiting for review' : status === 'approved' ? 'Approved' : 'Rejected';
 const orderStatus = order => ({
@@ -23,7 +26,7 @@ function initials(name) {
 
 function ageLabel(value, t) {
   const time = new Date(value || 0).getTime();
-  if (!Number.isFinite(time) || !value) return '—';
+  if (!Number.isFinite(time) || !value) return value ? String(value) : '—';
   const minutes = Math.max(0, Math.floor((Date.now() - time) / 60000));
   if (minutes < 1) return t('Just now');
   if (minutes < 60) return `${minutes} ${t('minutes ago')}`;
@@ -34,13 +37,16 @@ function ageLabel(value, t) {
 
 function dateLabel(value, language = 'en') {
   const date = new Date(value || 0);
-  return Number.isFinite(date.getTime()) && value
+  if (!value) return '—';
+  return Number.isFinite(date.getTime())
     ? date.toLocaleString(language === 'am' ? 'am-ET' : 'en-ET', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
-    : '—';
+    : String(value);
 }
 
+const proofUrl = payment => payment.proofUrl ? apiUrl(payment.proofUrl) : payment.proofPath || '';
+
 function ReceiptThumbnail({ payment, customerName, compact = false }) {
-  const url = apiUrl(payment.proofUrl);
+  const url = proofUrl(payment);
   const image = payment.mimeType?.startsWith('image/');
   return image
     ? <span className={`admin-payment-receipt-thumb${compact ? ' is-compact' : ''}`} aria-label={`${customerName} payment receipt`}>
@@ -53,7 +59,7 @@ function ReceiptThumbnail({ payment, customerName, compact = false }) {
 
 function PaymentProofDetail({ payment, customerName }) {
   const { t } = useLanguage();
-  const url = apiUrl(payment.proofUrl);
+  const url = proofUrl(payment);
   if (!payment.mimeType?.startsWith('image/')) return <a className="admin-payment-drawer-pdf" href={url} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">PDF</span><span><T>Open PDF receipt</T> ↗</span><small>{payment.originalName}</small></a>;
   return <a className="admin-payment-drawer-image" href={url} target="_blank" rel="noopener noreferrer"><img src={url} crossOrigin="use-credentials" alt={`${customerName} payment receipt`}/><span>{t('Open full-size image')} ↗</span></a>;
 }
@@ -116,7 +122,7 @@ function PaymentOrderDrawer({ entry, onClose, onReviewPayment, onAdvanceOrder })
               const quantity = Math.max(1, Number(item.quantity) || 1);
               return <li key={`${item.code}-${item.name}`}>
                 <span className="admin-payment-item-icon" aria-hidden="true">A</span>
-                <span className="admin-payment-item-name"><strong>{item.name}</strong><small>{item.code} · {quantity} ×</small></span>
+                <span className="admin-payment-item-name"><strong>{item.name}</strong><small>{item.code ? `${item.code} · ` : ''}{quantity} ×</small></span>
               </li>;
             })}
           </ul>
@@ -130,7 +136,7 @@ function PaymentOrderDrawer({ entry, onClose, onReviewPayment, onAdvanceOrder })
           <div className="admin-payment-drawer-section-heading"><h3><T>PAYMENT PROOF</T></h3><span className={`admin-status admin-payment-status-${payment.status}`}><T>{paymentStatus(payment.status)}</T></span></div>
           {payment.amountETB != null && <p className="admin-payment-reported-amount"><span><T>Customer reported</T></span><strong>{money(payment.amountETB, language)}</strong></p>}
           <PaymentProofDetail payment={payment} customerName={customerName}/>
-          <small className="admin-payment-proof-meta">{payment.originalName} · {(Number(payment.size || 0) / 1024).toFixed(0)} KB · {dateLabel(payment.createdAt, language)}</small>
+          <small className="admin-payment-proof-meta">{[payment.originalName, Number(payment.size) > 0 ? `${(Number(payment.size) / 1024).toFixed(0)} KB` : '', dateLabel(payment.createdAt, language)].filter(Boolean).join(' · ')}</small>
           {payment.rejectionReason && <p className="admin-rejection-note">{payment.rejectionReason}</p>}
         </section>
       </div>
@@ -175,13 +181,14 @@ export default function AdminPayments({ orders, pendingPaymentProofs, onReviewPa
             const customerName = order.customer?.name || t('Customer');
             const expected = money(order.totalETB, language);
             const productSummary = (order.items || []).map(item => `${item.name} × ${item.quantity}`).join(' · ') || '—';
+            const reference = payment.reference || payment.transactionReference || payment.referenceNumber;
             return <article className="admin-pending-payment-card" key={payment.id}>
               <button className="admin-pending-payment-open" type="button" onClick={() => setSelectedPaymentId(payment.id)} aria-label={`${t('View order details')} ${shortId(order)}`}>
                 <span className="admin-pending-receipt"><ReceiptThumbnail payment={payment} customerName={customerName}/></span>
                 <span className="admin-pending-payment-copy">
                   <span className="admin-pending-customer"><span className="admin-payment-customer-avatar" aria-hidden="true">{initials(customerName)}</span><span><strong>{customerName}</strong><small>#{shortId(order)} · {ageLabel(payment.createdAt, t)}</small></span></span>
                   <span className="admin-pending-expected"><small><T>EXPECTED AMOUNT</T></small><strong>{expected}</strong></span>
-                  <span className="admin-pending-chips"><span className={`payment-method-chip method-${payment.paymentMethod || 'unknown'}`}><T>{methodName(payment.paymentMethod)}</T></span>{payment.amountETB != null && <span className="admin-payment-reference"><T>Receipt</T> {money(payment.amountETB, language)}</span>}</span>
+                  <span className="admin-pending-chips"><span className={`payment-method-chip method-${payment.paymentMethod || 'unknown'}`}><T>{methodName(payment.paymentMethod)}</T></span>{reference && <span className="admin-payment-reference"><T>Ref</T> {reference}</span>}{payment.amountETB != null && <span className="admin-payment-reference"><T>Receipt</T> {money(payment.amountETB, language)}</span>}</span>
                   <span className="admin-pending-products">{productSummary}</span>
                   <span className="admin-pending-view-link"><T>View order details</T> →</span>
                 </span>

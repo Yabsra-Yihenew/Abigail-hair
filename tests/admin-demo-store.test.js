@@ -16,8 +16,19 @@ test('browser admin demo starts with fictional sample data', () => {
   assert.equal(data.products.length, 5);
   assert.equal(data.materials.every(item => item.demoExample), true);
   assert.equal(data.orders.every(order => order.id.startsWith('DEMO-')), true);
-  assert.equal(data.payments.length, 2);
-  assert.equal(data.payments.map(payment => payment.paymentMethod).sort().join(','), 'bank,telebirr');
+  assert.equal(data.payments.length, 3);
+  assert.equal(data.payments.filter(payment => payment.status === 'submitted').length, 2);
+  assert.equal(data.payments.some(payment => payment.status === 'approved' && payment.orderId === 'DEMO-1044'), true);
+  assert.equal(data.payments.map(payment => payment.paymentMethod).sort().join(','), 'bank,bank,telebirr');
+});
+
+test('browser admin demo upgrades existing browser data with a verified payment sample', () => {
+  const storage = memoryStorage();
+  const legacy = createAdminDemoData();
+  legacy.payments = legacy.payments.filter(payment => payment.id !== 'DEMO-PAY-1044');
+  writeAdminDemoData(legacy, storage);
+  const upgraded = readAdminDemoData(storage);
+  assert.equal(upgraded.payments.some(payment => payment.id === 'DEMO-PAY-1044' && payment.status === 'approved'), true);
 });
 
 test('browser admin demo saves and reloads edits in its own storage key', () => {

@@ -19,8 +19,9 @@ const DEFAULT_DATA = {
     { id: 'DEMO-1044', customer: 'Sample Customer C', items: 'Herbal Powder Hair Mask × 1', totalETB: 1200, status: 'Preparing', paymentMethod: 'bank', createdAt: '13 Dec · 4:12 PM' }
   ],
   payments: [
-    { id: 'DEMO-PAY-1042', orderId: 'DEMO-1042', customer: 'Sample Customer A', amountETB: 850, paymentMethod: 'bank', status: 'submitted', proofPath: '/demo-payment-bank.svg', createdAt: '14 Dec · 11:39 AM' },
-    { id: 'DEMO-PAY-1043', orderId: 'DEMO-1043', customer: 'Sample Customer B', amountETB: 2400, paymentMethod: 'telebirr', status: 'submitted', proofPath: '/demo-payment-telebirr.svg', createdAt: '14 Dec · 11:37 AM' }
+    { id: 'DEMO-PAY-1042', orderId: 'DEMO-1042', customer: 'Sample Customer A', amountETB: 850, paymentMethod: 'bank', referenceNumber: 'DEMO-1042', status: 'submitted', proofPath: '/demo-payment-bank.svg', createdAt: '14 Dec · 11:39 AM' },
+    { id: 'DEMO-PAY-1043', orderId: 'DEMO-1043', customer: 'Sample Customer B', amountETB: 2400, paymentMethod: 'telebirr', referenceNumber: 'DEMO-1043', status: 'submitted', proofPath: '/demo-payment-telebirr.svg', createdAt: '14 Dec · 11:37 AM' },
+    { id: 'DEMO-PAY-1044', orderId: 'DEMO-1044', customer: 'Sample Customer C', amountETB: 1200, paymentMethod: 'bank', referenceNumber: 'DEMO-1044', status: 'approved', proofPath: '/demo-payment-verified.svg', createdAt: '13 Dec · 4:12 PM' }
   ]
 };
 
@@ -33,6 +34,19 @@ function resolveStorage(storage) {
 
 export function createAdminDemoData() { return clone(DEFAULT_DATA); }
 
+function migrateDemoData(data) {
+  const verifiedExample = DEFAULT_DATA.payments.find(payment => payment.id === 'DEMO-PAY-1044');
+  const payments = data.payments.map(payment => ['DEMO-PAY-1042', 'DEMO-PAY-1043'].includes(payment.id) && !payment.referenceNumber
+    ? { ...payment, referenceNumber: payment.orderId }
+    : payment);
+  if (data.orders.some(order => order.id === verifiedExample.orderId) && !payments.some(payment => payment.id === verifiedExample.id)) {
+    payments.push(clone(verifiedExample));
+  }
+  return payments.some((payment, index) => payment !== data.payments[index]) || payments.length !== data.payments.length
+    ? { ...data, payments }
+    : data;
+}
+
 export function readAdminDemoData(storage) {
   try {
     const target = resolveStorage(storage);
@@ -40,7 +54,7 @@ export function readAdminDemoData(storage) {
     if (!raw) return createAdminDemoData();
     const data = JSON.parse(raw);
     if (!data || !Array.isArray(data.products) || !Array.isArray(data.materials) || !Array.isArray(data.orders) || !Array.isArray(data.payments)) return createAdminDemoData();
-    return data;
+    return migrateDemoData(data);
   } catch {
     return createAdminDemoData();
   }
