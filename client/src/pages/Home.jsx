@@ -8,7 +8,7 @@ import { Icon } from '../components/Icons';
 import { BRAND_TIKTOK } from '../lib/utils';
 import { FAQ_ITEMS } from '../data/faq';
 
-const faq = FAQ_ITEMS;
+const faq = FAQ_ITEMS.slice(0, 5);
 const stories = [
   { id: '7672848254161308936', category: 'CUSTOMER HAIR JOURNEY', title: 'A story shared by the brand', copy: 'The brand’s caption says it is sharing children’s and customers’ before-and-after hair journeys. This is the brand’s post—not a direct customer quote.', link: 'See the post on TikTok', story: true },
   { id: '7705461968827714834', category: 'PRODUCT VIDEO', title: 'Powder Mask + Treatment Oil', copy: 'A product video posted by the Abigail Hair Food TikTok account.', link: 'Open the post on TikTok' }
@@ -27,7 +27,7 @@ export default function Home() {
     <section className="home-products section-wrap" id="our-products" aria-labelledby="home-products-title"><div className="section-heading"><div><h2 id="home-products-title"><T>Our products</T></h2><p><T>Explore the Abigail Hair Food collection.</T></p></div><Link className="text-link" to="/shop"><T>View all products</T> →</Link></div><div className="home-product-grid" id="home-products-grid" aria-live="polite">{loading ? <p className="loading-state"><T>Loading products…</T></p> : error ? <p className="home-products-error"><T>The products could not be loaded. Please call 0993934070 for help.</T> <button className="text-link" type="button" onClick={refresh}><T>Try again</T></button></p> : products.map(product => <HomeProduct key={product.id} product={product}/>)}</div></section>
     <section className="bundle-section section-wrap home-bundles" id="home-packages" aria-labelledby="home-bundle-heading"><div className="section-heading"><div><p className="eyebrow"><T>HAIR-CARE SETS</T></p><h2 id="home-bundle-heading"><T>Shop packages</T></h2><p><T>Choose a set and ask the shop for today’s price.</T></p></div><Link className="text-link" to="/shop#packages"><T>View all packages</T> →</Link></div><PackageGrid/></section>
     <section className="tiktok-stories section-wrap" aria-labelledby="tiktok-title"><div className="section-heading"><div><p className="eyebrow"><T>FROM ABIGAIL HAIR FOOD ON TIKTOK</T></p><h2 id="tiktok-title"><T>Stories &amp; product videos</T></h2><p><T>Watch posts from the brand’s public TikTok account.</T></p></div><a className="text-link" href={BRAND_TIKTOK} target="_blank" rel="noopener noreferrer"><T>Visit TikTok</T> ↗</a></div><div className="tiktok-grid">{stories.map(story => <TikTok key={story.id} story={story}/>)}</div></section>
-    <FAQ items={faq} id="home-faq-title" title="Frequently asked questions"><Question id="home-question"/></FAQ>
+    <FAQ items={faq} id="home-faq-title" title="Frequently asked questions"><div className="home-faq-more"><Link className="text-link" to="/faq"><T>See all FAQs</T> →</Link></div><Question id="home-question"/></FAQ>
     <section className="simple-help section-wrap" aria-labelledby="help-title"><div><p className="eyebrow"><T>LET'S FIND YOUR CARE</T></p><h2 id="help-title"><T>Not sure where to start?</T></h2><p><T>Read a product guide or ask us about the right product and today’s price.</T></p></div><div className="simple-help-actions"><Link className="button button-dark" to="/guide"><T>Read product guides</T></Link><Link className="button button-light" to="/contact"><T>Contact us</T></Link></div></section>
   </main>;
 }

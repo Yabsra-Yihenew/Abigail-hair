@@ -1,14 +1,27 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage, T } from '../context/LanguageContext';
 import { useStore } from '../context/StoreContext';
 import { price, safeImage } from '../lib/utils';
 
-export function Art({ product, kind = 'home' }) {
+function ProductImageSlot({ product, variant }) {
   const { t } = useLanguage();
-  const src = safeImage(product.imageUrl);
-  if (kind === 'home') return <>{src ? <img src={src} alt={t(product.name)} loading="lazy"/> : <div className="home-product-placeholder" aria-label={t('Illustrated product artwork')}><span className="placeholder-mark">A</span><b><T>{product.name}</T></b><small><T>Product illustration</T></small></div>}<span className="home-product-code">{product.code}</span></>;
-  if (kind === 'guide') return src ? <div className="guide-photo"><img src={src} alt={t(product.name)} loading="lazy"/></div> : <div className="guide-photo photo-placeholder" role="img" aria-label={t('Product photo not yet provided')}><span className="placeholder-mark">A</span><small><T>Product photo</T><br/><T>not yet provided</T></small></div>;
-  return src ? <div className="product-art product-photo"><img src={src} alt={t(product.name)} loading="lazy"/><span className="product-code">{product.code}</span></div> : <div className={`product-art tone-${product.image === 'butter' ? 'butter' : 'cream'}`} role="img" aria-label={`${t(product.name)} ${t('Product illustration')}`}><span className="product-code">{product.code}</span><div className="product-placeholder"><b aria-hidden="true">A</b><span><T>{product.name}</T></span><small><T>Product illustration</T></small></div></div>;
+  const [loaded, setLoaded] = useState(false);
+  const [missing, setMissing] = useState(false);
+  const code = /^[A-Za-z0-9-]+$/.test(String(product.code || '')) ? product.code.toLowerCase() : '';
+  const src = code ? `/images/products/${code}.jpg` : '';
+  const placeholderClass = variant === 'home' ? 'home-product-placeholder' : variant === 'guide' ? 'photo-placeholder' : 'product-placeholder';
+  return <div className={`product-image-slot product-image-slot--${variant}`}>
+    {src && !missing && <img className={loaded ? 'is-ready' : ''} src={src} alt={t(product.name)} loading="lazy" onLoad={() => setLoaded(true)} onError={() => setMissing(true)}/>}
+    {!loaded && <div className={`product-image-placeholder ${placeholderClass}`} role="img" aria-label={t('Product photo not yet provided')}><span className="placeholder-mark" aria-hidden="true">A</span><b><T>{product.name}</T></b><small><T>Product photo</T><br/><T>not yet provided</T></small></div>}
+  </div>;
+}
+
+export function Art({ product, kind = 'home' }) {
+  if (kind === 'home') return <><ProductImageSlot product={product} variant="home"/><span className="home-product-code">{product.code}</span></>;
+  if (kind === 'guide') return <div className="guide-photo"><ProductImageSlot product={product} variant="guide"/></div>;
+  const tone = product.image === 'mask' ? 'mask' : product.image === 'butter' ? 'butter' : product.image === 'cream' ? 'cream' : 'cream';
+  return <div className={`product-art tone-${tone}`}><ProductImageSlot product={product} variant="shop"/><span className="product-code">{product.code}</span></div>;
 }
 
 export function HomeProduct({ product }) {

@@ -5,6 +5,7 @@ import { FAQ_ITEMS } from '../client/src/data/faq.js';
 
 const translations = JSON.parse(readFileSync(new URL('../client/src/translations.json', import.meta.url), 'utf8'));
 const guidePage = readFileSync(new URL('../client/src/pages/Guide.jsx', import.meta.url), 'utf8');
+const homePage = readFileSync(new URL('../client/src/pages/Home.jsx', import.meta.url), 'utf8');
 const answers = Object.fromEntries(FAQ_ITEMS);
 
 test('customer FAQs cover products, packages, directions, prices and ordering', () => {
@@ -35,6 +36,7 @@ test('every customer-facing FAQ question and answer has an Amharic translation',
     assert.ok(translations[question], `Missing Amharic FAQ question: ${question}`);
     assert.ok(translations[answer], `Missing Amharic FAQ answer: ${answer}`);
   }
+  for (const label of ['See all FAQs', 'Clear filters']) assert.ok(translations[label], `Missing Amharic UI string: ${label}`);
 });
 
 test('the How to Use product cards show their product-specific steps inline', () => {
@@ -42,4 +44,10 @@ test('the How to Use product cards show their product-specific steps inline', ()
   assert.match(guidePage, /className="guide-quick-steps"/);
   assert.ok(guidePage.includes('<T>Application steps</T>'));
   assert.match(guidePage, /getProductSteps\(item\)/);
+});
+
+test('home shows only five FAQs and the full list follows the product guides', () => {
+  assert.match(homePage, /FAQ_ITEMS\.slice\(0,\s*5\)/);
+  assert.match(guidePage, /<FAQ items=\{FAQ_ITEMS\} id="guide-faq-title"/);
+  assert.ok(guidePage.indexOf('<section id="guide-overview"') < guidePage.indexOf('<FAQ items={FAQ_ITEMS}'));
 });
