@@ -23,7 +23,12 @@ const materialSchema = new mongoose.Schema({
 
 const userSchema = new mongoose.Schema({
   ...base, username: { type: String, required: true, unique: true, lowercase: true, trim: true }, name: String,
-  passwordHash: { type: String, required: true }, role: { type: String, enum: ['owner'], default: 'owner' }
+  passwordHash: { type: String, required: true }, role: { type: String, enum: ['owner', 'staff'], default: 'owner' }, enabled: { type: Boolean, default: true }, credentialVersion: { type: Number, default: 0, min: 0 }
+}, options);
+
+const channelPostSchema = new mongoose.Schema({
+  ...base, title: { type: String, required: true, maxlength: 100 }, body: { type: String, required: true, maxlength: 3000 },
+  imageUrl: { type: String, default: '' }, status: { type: String, enum: ['draft'], default: 'draft' }, createdBy: { type: String, default: '' }
 }, options);
 
 const orderLine = new mongoose.Schema({
@@ -57,6 +62,7 @@ export const models = {
   packages: mongoose.models.Package || mongoose.model('Package', packageSchema),
   materials: mongoose.models.Material || mongoose.model('Material', materialSchema),
   users: mongoose.models.User || mongoose.model('User', userSchema),
+  posts: mongoose.models.ChannelPost || mongoose.model('ChannelPost', channelPostSchema),
   orders: mongoose.models.Order || mongoose.model('Order', orderSchema),
   payments: mongoose.models.Payment || mongoose.model('Payment', paymentSchema),
   meta: mongoose.models.Meta || mongoose.model('Meta', metaSchema)

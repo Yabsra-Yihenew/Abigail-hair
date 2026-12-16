@@ -6,7 +6,7 @@ A working React + Express + MongoDB project reconstructed from the public storef
 
 - **React 18 + Vite:** home, shop, product guides, contact, customer order/payment pages, and staff workspace; English/Amharic toggle and responsive layout.
 - **Node.js + Express:** `/api` endpoints, input validation, staff authentication, HTTP-only sessions, rate limiting, private proof uploads, and static hosting for the built client.
-- **MongoDB + Mongoose:** products, packages, materials, orders, payment records, staff accounts, sessions, and private payment proofs in GridFS. The current product descriptions, supplied prices, use directions, and package contents are seeded from the shop-provided catalog. Two oil prices are shown without a confirmed currency; the other four supplied prices are listed in ETB. Sample materials are opt-in.
+- **MongoDB + Mongoose:** products, packages, materials, orders, payment records, staff accounts, channel-post drafts, sessions, and private payment proofs in GridFS. The current product descriptions, supplied prices, use directions, and package contents are seeded from the shop-provided catalog. Two oil prices are shown without a confirmed currency; the other four supplied prices are listed in ETB. Sample materials are opt-in.
 - The recovered public CSS, translations, and two product photos are included. Google Fonts are self-hosted with their OFL licenses. The original browser-only demo adapter and its public demo password hash are **not** included. A separate fictional sample admin panel is available at `/admin?demo=1`; it stores demo edits only in the current browser and never changes live shop data.
 
 ## Run locally
@@ -24,7 +24,7 @@ npm run dev
 - The browser-only sample admin opens at `http://localhost:3000/admin?demo=1` (or use **Open browser-only demo** from `/admin`). It uses fictional sample data in this browser's `localStorage`; it has no login protection and cannot read or change the real store. Do not enter real customer or business data there.
 - Without `MONGODB_URI`, development uses an explicitly labeled **in-memory** store, including orders and payment files. It resets when the API stops; it is not a production database. Production requires MongoDB; proof files are stored privately in GridFS and served only to staff.
 - Set `MONGODB_URI` to a local MongoDB instance or MongoDB Atlas for persistent data. The catalog is seeded automatically; a one-time catalog v2 migration refreshes the supplied product copy and packages while preserving stock counts and staff-enabled settings, except that the retained legacy Hair Butter record is hidden for staff review. To seed manually: `npm run seed`. Optional local MongoDB: `docker compose up -d mongo` (data is kept in a named volume).
-- To enable staff access, set `STAFF_USERNAME`, `STAFF_PASSWORD`, and a strong `SESSION_SECRET` in `.env`. For production, passwords must be at least 12 characters and the session secret at least 32. An existing staff account is never overwritten by seeding. Run `npm run staff:create` to provision it explicitly.
+- To enable the initial owner login, set `STAFF_USERNAME`, `STAFF_PASSWORD`, and a strong `SESSION_SECRET` in `.env`. Passwords must be at least 12 characters; production session secrets must be at least 32. An existing account is never overwritten by seeding. Run `npm run staff:create` to provision the owner explicitly. Once signed in, the owner can add named staff accounts, reset passwords, or disable access in **Staff management**; password resets and access changes invalidate existing sessions. Staff can update their own profile and password. Only owners can access team management, Telegram settings, and channel-post drafts.
 - `SEED_SAMPLE_MATERIALS=true` adds the five clearly labeled sample materials from the public demo. It is off by default.
 
 ## Orders and payment proofs
@@ -32,7 +32,7 @@ npm run dev
 1. A customer submits the items, name, and phone number from the bag. The server snapshots the selected product names and creates a private order link with a random access token; only its hash is stored.
 2. Staff signs into `/admin`, reviews the live dashboard, then opens **Orders** to confirm the ETB total and manual bank/mobile-money payment instructions. The customer sees these on the private order page.
 3. The customer uploads a JPG, PNG, WebP, or PDF receipt (maximum 5 MB), selects Bank transfer or Telebirr, and may report the amount paid. Proofs are not public; staff must be signed in to view the receipt image/PDF and selected method. Staff can approve or reject a proof, then move paid orders through processing, ready, and completed.
-4. The staff dashboard summarizes verified payment revenue, today's orders, stock alerts, top-selling products, recent orders, and pending receipt screenshots; the **Payments** queue polls for new proofs and shows a review badge. To send Telegram alerts too, configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` in the API environment. Create a bot with Telegram's BotFather and start a chat with it (or add it to a private admin group); set `PUBLIC_APP_URL` to include a staff-dashboard link. Never put the bot token in frontend variables or Git.
+4. The secure dashboard summarizes verified payment revenue, today's orders, stock alerts, top-selling products, recent orders, pending receipt screenshots, and whether Telegram settings are present. The **Payments** queue polls for new proofs and shows a review badge. Only the owner can open **Telegram bot** settings and send a test message to the configured admin chat. The bot token and chat ID stay server-side and are never displayed or editable in the browser; update them in the API host's secret/configuration panel and restart the API. Telegram currently sends payment alerts only. **Channel post drafts** are saved privately for manual copy/paste and are not sent or published by the bot. Never put the bot token in frontend variables or Git.
 
 This is a **manual payment workflow**, not an online payment gateway. The catalog shows the supplied figures: Kids Hair Oil and Hair Oil are listed at 1500 with currency unconfirmed; Treatment Oil, Hair Cleanser, Herbal Powder Hair Mask, and Moisturizer Cream have supplied ETB prices. The Anti-Dandruff Oil price and package totals remain unlisted. Staff confirms every final order total and payment instructions, then reviews each receipt before marking an order paid. Product images can be added to the catalog later.
 
@@ -72,6 +72,14 @@ The frontend uses relative `/api` by default when hosted with Express. All clien
 | POST | `/api/orders/:id/payments` | Customer access token in header; multipart proof upload |
 | POST | `/api/auth/login`, `/api/auth/logout` | Login / logout |
 | GET | `/api/auth/me` | Staff session |
+| PUT | `/api/auth/profile` | Signed-in user; update display name, username, or password (current password required to change password) |
+| GET | `/api/staff/users` | Owner; list staff accounts without credential fields |
+| POST | `/api/staff/users` | Owner; create a staff account |
+| PATCH, DELETE | `/api/staff/users/:id` | Owner; update/reset, deactivate, or remove a staff account |
+| GET | `/api/staff/telegram/status` | Owner; reports whether the server-only bot token and chat ID are present |
+| POST | `/api/staff/telegram/test` | Owner; rate-limited test message to the configured Telegram admin chat |
+| GET, POST | `/api/staff/channel-posts` | Owner; list or create private channel-post drafts |
+| PATCH, DELETE | `/api/staff/channel-posts/:id` | Owner; update or remove a draft; no publish endpoint exists |
 | GET | `/api/orders` | Staff; latest 200 orders plus any older pending-proof orders, pending-proof count, and total-order count |
 | PATCH | `/api/orders/:id` | Staff; confirm total/instructions and fulfillment status |
 | GET | `/api/orders/:id/payments/:paymentId/proof` | Staff only |

@@ -6,10 +6,12 @@ import { createStore } from '../server/store.js';
 import { createApp } from '../server/app.js';
 import { provisionStaff, seedCatalog } from '../server/seed.js';
 
-let app, store, config, agent, notifications;
+let app, store, config, agent, notifications, telegramChecks, failTelegramTest = false;
 before(async () => {
-  config = getConfig({ NODE_ENV: 'test', STAFF_USERNAME: 'test-staff', STAFF_PASSWORD: 'test-only-password-123', STAFF_NAME: 'Test Staff', SESSION_SECRET: 'a-test-secret-that-is-long-enough-for-sessions' });
-  validateConfig(config); store = createStore('memory'); await seedCatalog(store); await provisionStaff(store, config.staff); notifications = []; app = createApp({ store, config, notifyAdmin: async (order, payment) => notifications.push({ order, payment }) }); agent = request.agent(app);
+  config = getConfig({ NODE_ENV: 'test', STAFF_USERNAME: 'test-staff', STAFF_PASSWORD: 'test-only-password-123', STAFF_NAME: 'Test Staff', SESSION_SECRET: 'a-test-secret-that-is-long-enough-for-sessions', TELEGRAM_BOT_TOKEN: 'unit-test-bot-token', TELEGRAM_ADMIN_CHAT_ID: 'unit-test-admin-chat' });
+  validateConfig(config); store = createStore('memory'); await seedCatalog(store); await provisionStaff(store, config.staff); notifications = []; telegramChecks = [];
+  app = createApp({ store, config, notifyAdmin: async (order, payment) => notifications.push({ order, payment }), telegramTester: async received => { telegramChecks.push({ token: received.telegramBotToken, chatId: received.telegramAdminChatId }); if (failTelegramTest) throw new Error('test failure'); return { botUsername: 'AbigailHairFoodTestBot' }; } });
+  agent = request.agent(app);
 });
 after(() => {});
 
@@ -17,7 +19,8 @@ test('public catalog and packages include the supplied products without staff-on
   const health = await request(app).get('/api/health').expect(200);
   assert.deepEqual(health.body, { status: 'ok', database: 'memory' });
   const cfg = await request(app).get('/api/config').expect(200);
-  assert.equal(cfg.body.ready, true); assert.equal(cfg.body.telegramEnabled, true); assert.equal(cfg.body.paymentsEnabled, true);
+  assert.equal(cfg.body.ready, true); assert.equal(cfg.body.telegramEnabled, true); assert.equal(cfg.body.paymentsEnabled, true); assert.equal(cfg.body.telegramNotificationsConfigured, true);
+  assert.equal(JSON.stringify(cfg.body).includes(config.telegramBotToken), false); assert.equal(JSON.stringify(cfg.body).includes(config.telegramAdminChatId), false);
   const catalog = await request(app).get('/api/catalog').expect(200);
   assert.equal(catalog.body.items.length, 7); assert.equal(catalog.body.items[0].code, 'AHF-KIDS-OIL');
   const products = Object.fromEntries(catalog.body.items.map(item => [item.code, item]));
@@ -75,6 +78,90 @@ test('staff routes require authentication and login sets an HTTP-only session co
   assert.equal(login.body.user.username, 'test-staff'); assert.equal(login.body.user.passwordHash, undefined); assert.match(login.headers['set-cookie'][0], /HttpOnly/); assert.match(login.headers['set-cookie'][0], /SameSite=Lax/);
   const me = await agent.get('/api/auth/me').expect(200); assert.equal(me.body.user.role, 'owner');
   await agent.get('/api/inventory').expect(200);
+});
+
+test('owners manage individual staff accounts and staff can update their own profile securely', async () => {
+  const created = await agent.post('/api/staff/users').send({ username: 'shift.operator', name: 'Test Operator', password: 'long-staff-password-123' }).expect(201);
+  const staffId = created.body.user.id;
+  assert.equal(created.body.user.role, 'staff'); assert.equal(created.body.user.enabled, true);
+  assert.equal(created.body.user.passwordHash, undefined); assert.equal(created.body.user.password, undefined);
+  await agent.post('/api/staff/users').send({ username: 'shift.operator', name: 'Duplicate', password: 'another-long-password-123' }).expect(409);
+  await agent.post('/api/staff/users').send({ username: 'short-pass', name: 'Short Pass', password: 'short' }).expect(400);
+
+  const staffAgent = request.agent(app);
+  const login = await staffAgent.post('/api/auth/login').send({ username: 'shift.operator', password: 'long-staff-password-123' }).expect(200);
+  assert.equal(login.body.user.role, 'staff');
+  await staffAgent.get('/api/inventory').expect(200);
+  await staffAgent.get('/api/staff/users').expect(403);
+  await staffAgent.get('/api/staff/telegram/status').expect(403);
+  await staffAgent.get('/api/staff/channel-posts').expect(403);
+
+  const profile = await staffAgent.put('/api/auth/profile').send({ name: 'Shift Operator', username: 'shift.operator.new' }).expect(200);
+  assert.equal(profile.body.user.name, 'Shift Operator'); assert.equal(profile.body.user.username, 'shift.operator.new');
+  assert.equal(profile.body.user.passwordHash, undefined);
+  await staffAgent.put('/api/auth/profile').send({ currentPassword: 'wrong-password', newPassword: 'replacement-password-456' }).expect(400);
+  const changed = await staffAgent.put('/api/auth/profile').send({ currentPassword: 'long-staff-password-123', newPassword: 'replacement-password-456' }).expect(200);
+  assert.equal(changed.body.user.passwordHash, undefined);
+  await staffAgent.get('/api/auth/me').expect(200);
+  await staffAgent.post('/api/auth/logout').send({}).expect(200);
+  await staffAgent.post('/api/auth/login').send({ username: 'shift.operator.new', password: 'long-staff-password-123' }).expect(401);
+  await staffAgent.post('/api/auth/login').send({ username: 'shift.operator.new', password: 'replacement-password-456' }).expect(200);
+
+  const users = await agent.get('/api/staff/users').expect(200);
+  assert.ok(users.body.items.every(user => user.passwordHash === undefined && user.password === undefined));
+  const ownerAccount = users.body.items.find(user => user.role === 'owner');
+  await agent.patch(`/api/staff/users/${ownerAccount.id}`).send({ enabled: false }).expect(403);
+  await agent.delete(`/api/staff/users/${ownerAccount.id}`).send({}).expect(403);
+  await agent.patch(`/api/staff/users/${staffId}`).send({ password: 'owner-reset-password-987' }).expect(200);
+  await staffAgent.get('/api/auth/me').expect(401);
+  await staffAgent.post('/api/auth/login').send({ username: 'shift.operator.new', password: 'replacement-password-456' }).expect(401);
+  await staffAgent.post('/api/auth/login').send({ username: 'shift.operator.new', password: 'owner-reset-password-987' }).expect(200);
+  await agent.patch(`/api/staff/users/${staffId}`).send({ enabled: false }).expect(200);
+  await staffAgent.get('/api/auth/me').expect(401);
+  await staffAgent.post('/api/auth/login').send({ username: 'shift.operator.new', password: 'replacement-password-456' }).expect(401);
+  await agent.patch(`/api/staff/users/${staffId}`).send({ enabled: true, password: 'reset-staff-password-789' }).expect(200);
+  await staffAgent.get('/api/auth/me').expect(401);
+  await staffAgent.post('/api/auth/login').send({ username: 'shift.operator.new', password: 'replacement-password-456' }).expect(401);
+  await staffAgent.post('/api/auth/login').send({ username: 'shift.operator.new', password: 'reset-staff-password-789' }).expect(200);
+  await agent.delete(`/api/staff/users/${staffId}`).send({}).expect(200);
+});
+
+test('owner-only Telegram tools keep secrets private and send an injectable test message', async () => {
+  const anonymous = await request(app).get('/api/staff/telegram/status').expect(401);
+  assert.equal(anonymous.body.botTokenConfigured, undefined);
+  const status = await agent.get('/api/staff/telegram/status').expect(200);
+  assert.deepEqual(status.body, { botTokenConfigured: true, adminChatConfigured: true, notificationsConfigured: true });
+  assert.equal(JSON.stringify(status.body).includes(config.telegramBotToken), false);
+  const test = await agent.post('/api/staff/telegram/test').send({}).expect(200);
+  assert.equal(test.body.ok, true); assert.equal(test.body.botUsername, 'AbigailHairFoodTestBot'); assert.ok(Number.isFinite(Date.parse(test.body.testedAt)));
+  assert.deepEqual(Object.keys(test.body).sort(), ['botUsername', 'ok', 'testedAt']);
+  assert.deepEqual(telegramChecks.at(-1), { token: config.telegramBotToken, chatId: config.telegramAdminChatId });
+  assert.equal(JSON.stringify(test.body).includes(config.telegramBotToken), false);
+  failTelegramTest = true;
+  try { await agent.post('/api/staff/telegram/test').send({}).expect(502); }
+  finally { failTelegramTest = false; }
+
+  const missingConfig = { ...config, telegramBotToken: '', telegramAdminChatId: '' };
+  const unconfiguredApp = createApp({ store, config: missingConfig, telegramTester: async () => { throw new Error('must not be called'); } });
+  const unconfiguredOwner = request.agent(unconfiguredApp);
+  await unconfiguredOwner.post('/api/auth/login').send({ username: 'test-staff', password: 'test-only-password-123' }).expect(200);
+  const missing = await unconfiguredOwner.get('/api/staff/telegram/status').expect(200);
+  assert.deepEqual(missing.body, { botTokenConfigured: false, adminChatConfigured: false, notificationsConfigured: false });
+  await unconfiguredOwner.post('/api/staff/telegram/test').send({}).expect(503);
+});
+
+test('owners can save channel post drafts without publishing them', async () => {
+  await agent.post('/api/staff/channel-posts').send({ title: '', body: 'Missing title' }).expect(400);
+  await agent.post('/api/staff/channel-posts').send({ title: 'Unsafe image', body: 'Draft text', imageUrl: 'javascript:alert(1)' }).expect(400);
+  const created = await agent.post('/api/staff/channel-posts').send({ title: 'Weekend care note', body: 'A draft for the channel.', imageUrl: 'assets/treatment-oil-photo.jpg' }).expect(201);
+  const id = created.body.item.id;
+  assert.equal(created.body.item.status, 'draft'); assert.equal(created.body.item.createdBy, 'Test Staff');
+  const updated = await agent.patch(`/api/staff/channel-posts/${id}`).send({ title: 'Updated care note', body: 'Revised copy.' }).expect(200);
+  assert.equal(updated.body.item.title, 'Updated care note'); assert.equal(updated.body.item.imageUrl, 'assets/treatment-oil-photo.jpg');
+  const drafts = await agent.get('/api/staff/channel-posts').expect(200);
+  assert.equal(drafts.body.items.some(item => item.id === id && item.status === 'draft'), true);
+  await agent.delete(`/api/staff/channel-posts/${id}`).send({}).expect(200);
+  await agent.delete(`/api/staff/channel-posts/${id}`).send({}).expect(404);
 });
 
 test('staff can create, edit and delete products and guides with validation', async () => {

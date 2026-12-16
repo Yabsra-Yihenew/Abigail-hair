@@ -91,6 +91,59 @@ export function validatePackage(value = {}, existing = {}) {
   return { ...(existing.id ? { id: existing.id } : {}), name, nameAm: value.nameAm === undefined ? (existing.nameAm || '') : text(value.nameAm, 120), label: value.label === undefined ? (existing.label || '') : text(value.label, 60), labelAm: value.labelAm === undefined ? (existing.labelAm || '') : text(value.labelAm, 80), note: value.note === undefined ? (existing.note || '') : text(value.note, 500), noteAm: value.noteAm === undefined ? (existing.noteAm || '') : text(value.noteAm, 500), items: cleanItems, enabled: boolean(value.enabled, existing.enabled !== false) };
 }
 
+function staffUsername(value) {
+  const username = required(value, 'username', 100).toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._@+-]{2,99}$/.test(username)) throw new ApiError(400, 'invalid_username', 'Use 3–100 letters, numbers, dots, underscores, @, + or hyphens for the username.');
+  return username;
+}
+
+function staffPassword(value) {
+  if (typeof value !== 'string' || value.length < 12 || value.length > 1024) throw new ApiError(400, 'invalid_password', 'Use a password between 12 and 1024 characters.');
+  return value;
+}
+
+export function validateStaffProfile(value = {}) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(400, 'invalid_profile', 'Provide valid profile details.');
+  const profile = {};
+  if (Object.hasOwn(value, 'name')) profile.name = required(value.name, 'display_name', 80);
+  if (Object.hasOwn(value, 'username')) profile.username = staffUsername(value.username);
+  if (Object.hasOwn(value, 'currentPassword')) {
+    if (typeof value.currentPassword !== 'string' || !value.currentPassword || value.currentPassword.length > 1024) throw new ApiError(400, 'invalid_current_password', 'Enter your current password.');
+    profile.currentPassword = value.currentPassword;
+  }
+  if (Object.hasOwn(value, 'newPassword')) profile.newPassword = staffPassword(value.newPassword);
+  if (profile.newPassword && !profile.currentPassword) throw new ApiError(400, 'current_password_required', 'Enter your current password to set a new one.');
+  if (profile.currentPassword && !profile.newPassword) throw new ApiError(400, 'new_password_required', 'Enter a new password with your current password.');
+  if (!Object.keys(profile).some(key => key !== 'currentPassword')) throw new ApiError(400, 'empty_profile_update', 'Provide at least one profile field to update.');
+  return profile;
+}
+
+export function validateStaffAccount(value = {}, existing = {}) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(400, 'invalid_staff_account', 'Provide valid staff-account details.');
+  const account = {};
+  if (Object.hasOwn(value, 'username') || !existing.id) account.username = staffUsername(value.username ?? existing.username);
+  if (Object.hasOwn(value, 'name') || !existing.id) account.name = required(value.name ?? existing.name ?? account.username, 'display_name', 80);
+  if (Object.hasOwn(value, 'enabled') || !existing.id) {
+    if (value.enabled !== undefined && typeof value.enabled !== 'boolean') throw new ApiError(400, 'invalid_staff_status', 'Choose whether the account is active.');
+    account.enabled = value.enabled === undefined ? (existing.enabled !== false) : value.enabled;
+  }
+  if (Object.hasOwn(value, 'password')) account.password = staffPassword(value.password);
+  if (!existing.id && !account.password) throw new ApiError(400, 'invalid_password', 'Set an initial password of at least 12 characters.');
+  if (!Object.keys(account).length) throw new ApiError(400, 'empty_staff_update', 'Provide a staff-account field to update.');
+  return account;
+}
+
+export function validateChannelPost(value = {}, existing = {}) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(400, 'invalid_channel_post', 'Provide a valid post draft.');
+  const imageUrl = value.imageUrl === undefined ? (existing.imageUrl || '') : safeImage(value.imageUrl);
+  if (value.imageUrl && !imageUrl) throw new ApiError(400, 'invalid_image', 'Use an HTTPS image link or a local assets/ path.');
+  return {
+    ...(existing.id ? { id: existing.id } : {}), title: required(value.title ?? existing.title, 'post_title', 100),
+    body: required(value.body ?? existing.body, 'post_body', 3000), imageUrl, status: 'draft',
+    createdBy: existing.createdBy || ''
+  };
+}
+
 export function validateGuide(value = {}, existing = {}) {
   const changes = {};
   if (typeof value.shortDescription === 'string') changes.shortDescription = text(value.shortDescription, 500);

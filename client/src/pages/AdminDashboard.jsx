@@ -38,7 +38,7 @@ function ProofThumbnail({ payment }) {
   </a>;
 }
 
-export default function AdminDashboard({ orders, inventory, materials, pendingPaymentProofs, totalOrders, staffName, onNavigate, onReviewPayment }) {
+export default function AdminDashboard({ orders, inventory, materials, pendingPaymentProofs, totalOrders, staffName, telegramConfigured, canManageBot, onNavigate, onReviewPayment }) {
   const { t } = useLanguage();
   const stats = useMemo(() => buildAdminDashboard({ orders, inventory, materials, totalOrders }), [orders, inventory, materials, totalOrders]);
   const pending = useMemo(() => orders.flatMap(order => (order.payments || [])
@@ -163,5 +163,11 @@ export default function AdminDashboard({ orders, inventory, materials, pendingPa
         </div> : <div className="admin-empty-inline"><T>No customer orders yet. New orders will show up here.</T></div>}
       </article>
     </div>
+
+    {canManageBot && <article className={`admin-bot-status-card${telegramConfigured ? ' is-configured' : ' is-missing'}`}>
+      <span className="admin-bot-status-mark" aria-hidden="true">➤</span>
+      <div className="admin-bot-status-copy"><p className="admin-eyebrow"><T>TELEGRAM · PAYMENT ALERTS</T></p><strong><T>{telegramConfigured ? 'Credentials configured · test the connection' : 'Telegram setup needed'}</T></strong><small><T>{telegramConfigured ? 'The server has both settings. Connection is not checked until you send a test message.' : 'Payment proofs still appear in this dashboard. Add the Telegram settings on the API server to receive alerts.'}</T></small></div>
+      <button className="admin-secondary-button" type="button" onClick={() => onNavigate('telegram')}><T>Manage bot</T><span aria-hidden="true">→</span></button>
+    </article>}
   </section>;
 }
