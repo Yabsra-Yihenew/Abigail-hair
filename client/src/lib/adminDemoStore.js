@@ -1,4 +1,4 @@
-export const ADMIN_DEMO_STORAGE_KEY = 'ahf_admin_demo_v1';
+export const ADMIN_DEMO_STORAGE_KEY = 'ahf_admin_demo_v2';
 
 const DEFAULT_DATA = {
   products: [
@@ -14,9 +14,13 @@ const DEFAULT_DATA = {
     { id: 'demo-material-base', name: 'Example base oil', category: 'Ingredients', quantity: 3, minimumStock: 2, unit: 'litres', supplier: 'Sample supplier', demoExample: true }
   ],
   orders: [
-    { id: 'DEMO-1042', customer: 'Sample Customer A', items: 'Kids Hair Oil × 1', totalETB: null, status: 'Needs review' },
-    { id: 'DEMO-1043', customer: 'Sample Customer B', items: 'Treatment Oil × 2', totalETB: 2400, status: 'Awaiting payment' },
-    { id: 'DEMO-1044', customer: 'Sample Customer C', items: 'Herbal Powder Hair Mask × 1', totalETB: 1200, status: 'Preparing' }
+    { id: 'DEMO-1042', customer: 'Sample Customer A', items: 'Kids Hair Oil × 1', totalETB: 850, status: 'Payment submitted', paymentMethod: 'bank', createdAt: '14 Dec · 11:39 AM' },
+    { id: 'DEMO-1043', customer: 'Sample Customer B', items: 'Treatment Oil × 2', totalETB: 2400, status: 'Payment submitted', paymentMethod: 'telebirr', createdAt: '14 Dec · 11:37 AM' },
+    { id: 'DEMO-1044', customer: 'Sample Customer C', items: 'Herbal Powder Hair Mask × 1', totalETB: 1200, status: 'Preparing', paymentMethod: 'bank', createdAt: '13 Dec · 4:12 PM' }
+  ],
+  payments: [
+    { id: 'DEMO-PAY-1042', orderId: 'DEMO-1042', customer: 'Sample Customer A', amountETB: 850, paymentMethod: 'bank', status: 'submitted', proofPath: '/demo-payment-bank.svg', createdAt: '14 Dec · 11:39 AM' },
+    { id: 'DEMO-PAY-1043', orderId: 'DEMO-1043', customer: 'Sample Customer B', amountETB: 2400, paymentMethod: 'telebirr', status: 'submitted', proofPath: '/demo-payment-telebirr.svg', createdAt: '14 Dec · 11:37 AM' }
   ]
 };
 
@@ -35,7 +39,7 @@ export function readAdminDemoData(storage) {
     const raw = target?.getItem(ADMIN_DEMO_STORAGE_KEY);
     if (!raw) return createAdminDemoData();
     const data = JSON.parse(raw);
-    if (!data || !Array.isArray(data.products) || !Array.isArray(data.materials) || !Array.isArray(data.orders)) return createAdminDemoData();
+    if (!data || !Array.isArray(data.products) || !Array.isArray(data.materials) || !Array.isArray(data.orders) || !Array.isArray(data.payments)) return createAdminDemoData();
     return data;
   } catch {
     return createAdminDemoData();

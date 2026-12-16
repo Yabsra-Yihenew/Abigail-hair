@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { createAdminDemoData, readAdminDemoData, resetAdminDemoData, writeAdminDemoData } from '../lib/adminDemoStore';
 import { T, useLanguage } from '../context/LanguageContext';
 
-const orderNext = { 'Needs review': 'Awaiting payment', 'Awaiting payment': 'Paid · sample only', 'Paid · sample only': 'Preparing', Preparing: 'Ready', Ready: 'Completed' };
+const orderNext = { 'Paid · sample only': 'Preparing', Preparing: 'Ready', Ready: 'Completed' };
+const navItems = [['dashboard', 'Dashboard', '▦'], ['products', 'Products', '◇'], ['sales', 'Sales', '↗'], ['stock', 'Stock', '△'], ['payments', 'Payments', '▣']];
 const numberOrNull = value => value === '' || value === null || value === undefined ? null : Number(value);
 const newId = type => `demo-${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -18,10 +20,14 @@ function priceLabel(product, t) {
   return Number(product.priceETB) > 0 ? `${t('ETB')} ${Number(product.priceETB).toLocaleString('en-ET')}` : product.priceLabel || t('Not set');
 }
 
+function methodLabel(method, t) {
+  return method === 'telebirr' ? t('Telebirr') : method === 'bank' ? t('Bank transfer') : t('Not provided');
+}
+
 export default function LocalAdminDemo({ onExit }) {
   const { t } = useLanguage();
   const [data, setData] = useState(readAdminDemoData);
-  const [section, setSection] = useState('products');
+  const [section, setSection] = useState('dashboard');
   const [form, setForm] = useState(null);
   const [notice, setNotice] = useState('');
   const [storageUnavailable, setStorageUnavailable] = useState(false);
@@ -37,6 +43,9 @@ export default function LocalAdminDemo({ onExit }) {
     ...data.products.map(item => stockState(item)),
     ...data.materials.map(item => stockState(item, true))
   ].filter(status => ['low', 'out'].includes(status.kind)).length, [data]);
+  const outOfStockCount = data.products.filter(item => Number(item.stock) <= 0).length;
+  const totalProductStock = data.products.reduce((total, item) => total + (Number(item.stock) || 0), 0);
+  const pendingPayments = data.payments.filter(payment => payment.status === 'submitted').length;
   const openOrders = data.orders.filter(order => order.status !== 'Completed').length;
 
   const openForm = (type, item = {}) => {
@@ -81,6 +90,16 @@ export default function LocalAdminDemo({ onExit }) {
     setNotice('Sample order updated in this browser.');
   };
 
+  const reviewPayment = (payment, status) => {
+    const orderStatus = status === 'approved' ? 'Paid · sample only' : 'Awaiting payment';
+    setData(current => ({
+      ...current,
+      payments: current.payments.map(row => row.id === payment.id ? { ...row, status } : row),
+      orders: current.orders.map(row => row.id === payment.orderId ? { ...row, status: orderStatus } : row)
+    }));
+    setNotice(status === 'approved' ? 'Sample payment approved in this browser.' : 'Sample proof rejected in this browser.');
+  };
+
   const reset = () => {
     if (!window.confirm(t('Reset the sample data saved in this browser?'))) return;
     setData(resetAdminDemoData());
@@ -88,37 +107,70 @@ export default function LocalAdminDemo({ onExit }) {
     setNotice('Sample data restored.');
   };
 
-  const exit = () => {
-    const params = new URLSearchParams(window.location.search);
-    params.delete('demo');
-    const query = params.toString();
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`);
-    onExit?.();
+  const exit = () => onExit?.();
+
+  const renderProductTable = () => <div className="table-scroll"><table className="inventory-table local-demo-table"><thead><tr>{['Product', 'Price', 'Stock level', 'Status', 'Actions'].map(label => <th scope="col" key={label}><T>{label}</T></th>)}</tr></thead><tbody>
+    {data.products.map(item => { const state = stockState(item); return <tr key={item.id}><td><div className="table-product"><span className="table-thumb" aria-hidden="true">{item.name.slice(0, 1)}</span><span><b>{item.name}</b><small>{item.code} · {item.category}</small></span></div></td><td>{priceLabel(item, t)}</td><td>{item.stock ?? <T>Not counted</T>} {item.stockUnit}</td><td><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span><small className={`sample-label${item.enabled ? '' : ' sample-label-muted'}`}>{item.enabled ? t('Shown in sample catalog') : t('Hidden')}</small></td><td><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('product', item)}><T>Edit</T></button><button className="small-button" type="button" onClick={() => toggleProduct(item)}><T>{item.enabled ? 'Hide' : 'Show'}</T></button><button className="small-button danger" type="button" onClick={() => removeItem('product', item)}><T>Remove</T></button></div></td></tr>; })}
+  </tbody></table></div>;
+
+  const renderMaterialsTable = () => <div className="table-scroll"><table className="inventory-table material-table local-demo-table"><thead><tr>{['Material', 'Category', 'Stock level', 'Supplier', 'Status', 'Actions'].map(label => <th scope="col" key={label}><T>{label}</T></th>)}</tr></thead><tbody>
+    {data.materials.map(item => { const state = stockState(item, true); return <tr key={item.id}><td><b>{item.name}</b><small className="sample-label">{t('Example row')}</small></td><td>{item.category || '—'}</td><td>{item.quantity ?? <T>Not counted</T>} {item.unit}</td><td>{item.supplier || '—'}</td><td><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span></td><td><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('material', item)}><T>Edit</T></button><button className="small-button danger" type="button" onClick={() => removeItem('material', item)}><T>Remove</T></button></div></td></tr>; })}
+  </tbody></table></div>;
+
+  const renderSales = () => <div className="local-demo-order-list">{data.orders.map(order => <article className="local-demo-list-card" key={order.id}>
+    <div className="local-demo-product-icon" aria-hidden="true">{order.items.slice(0, 1)}</div>
+    <div className="local-demo-list-copy"><strong>{order.items}</strong><small>{order.id} · {order.createdAt || t('Sample record')}</small><span>{order.customer} · {methodLabel(order.paymentMethod, t)}</span></div>
+    <div className="local-demo-list-end"><strong>{order.totalETB == null ? t('Price not confirmed') : `ETB ${Number(order.totalETB).toLocaleString('en-ET')}`}</strong><span className="status-pill">{t(order.status)}</span>{orderNext[order.status] && <button className="small-button" type="button" onClick={() => advanceOrder(order)}><T>Advance sample order</T></button>}</div>
+  </article>)}</div>;
+
+  const renderPayments = () => <div className="local-demo-payment-list">{data.payments.map(payment => <article className="local-demo-payment-card" key={payment.id}>
+    <a className="local-demo-proof" href={payment.proofPath} target="_blank" rel="noopener noreferrer"><img src={payment.proofPath} alt={t('Sample payment proof image')}/><span><T>Open image</T> ↗</span></a>
+    <div className="local-demo-payment-copy"><div className="local-demo-payment-top"><span className={`payment-method-chip method-${payment.paymentMethod}`}>{methodLabel(payment.paymentMethod, t)}</span><span className={`status-pill ${payment.status === 'approved' ? 'is-on' : payment.status === 'rejected' ? 'status-out' : 'status-low'}`}><T>{payment.status === 'submitted' ? 'Waiting for review' : payment.status === 'approved' ? 'Approved · demo' : 'Rejected · demo'}</T></span></div>
+      <h3>{payment.customer}</h3><p><T>Sample order</T> · {payment.orderId} · {payment.createdAt}</p><strong>ETB {Number(payment.amountETB).toLocaleString('en-ET')}</strong>
+      {payment.status === 'submitted' && <div className="order-proof-actions"><button className="small-button selected" type="button" onClick={() => reviewPayment(payment, 'approved')}><T>Approve sample payment</T></button><button className="small-button danger" type="button" onClick={() => reviewPayment(payment, 'rejected')}><T>Reject sample proof</T></button></div>}
+    </div>
+  </article>)}</div>;
+
+  const renderDashboard = () => <>
+    {outOfStockCount > 0 && <button className="local-demo-alert" type="button" onClick={() => setSection('stock')}><span className="local-demo-alert-icon" aria-hidden="true">△</span><span><strong>{outOfStockCount} <T>{outOfStockCount === 1 ? 'product out of stock' : 'products out of stock'}</T></strong><small><T>Tap to view stock details</T></small></span><span className="local-demo-alert-arrow" aria-hidden="true">→</span></button>}
+    <div className="metric-grid local-demo-metrics">
+      {[[t('Products'), data.products.length, '◇', ''], [t('Total stock'), totalProductStock, '↗', ''], [t('Stock alerts'), lowStockCount, '△', lowStockCount ? 'is-alert' : ''], [t('Payment proofs'), pendingPayments, '▣', '']].map(([label, count, icon, tone]) => <article className={`metric-card local-metric-card ${tone}`} key={label}><span className="local-metric-icon" aria-hidden="true">{icon}</span><strong>{count}</strong><span>{label}</span></article>)}
+    </div>
+    <div className="local-demo-dashboard-grid">
+      <section className="local-demo-panel recent-sales-panel"><header><h2><T>Recent sales</T></h2><button className="local-demo-text-button" type="button" onClick={() => setSection('sales')}><T>View all</T> →</button></header>
+        {data.orders.slice(0, 4).map(order => <button className="local-demo-sale-row" type="button" key={order.id} onClick={() => setSection('sales')}><span className="local-demo-product-icon" aria-hidden="true">{order.items.slice(0, 1)}</span><span className="local-demo-sale-copy"><strong>{order.items}</strong><small>{order.createdAt || order.id}</small></span><span className="local-demo-sale-total"><strong>{order.totalETB == null ? '—' : `${Number(order.totalETB).toLocaleString('en-ET')} ETB`}</strong><small>{methodLabel(order.paymentMethod, t)}</small></span></button>)}
+      </section>
+      <section className="local-demo-panel recent-payments-panel"><header><h2><T>Payment proofs</T></h2><button className="local-demo-text-button" type="button" onClick={() => setSection('payments')}><T>View all</T> →</button></header>
+        {data.payments.slice(0, 3).map(payment => <button className="local-demo-payment-row" type="button" key={payment.id} onClick={() => setSection('payments')}><img src={payment.proofPath} alt=""/><span><strong>{methodLabel(payment.paymentMethod, t)}</strong><small>{payment.customer} · {payment.orderId}</small></span><span className="status-pill">{t(payment.status === 'submitted' ? 'Waiting for review' : payment.status === 'approved' ? 'Approved · demo' : 'Rejected · demo')}</span></button>)}
+      </section>
+    </div>
+  </>;
+
+  const renderSection = () => {
+    if (section === 'dashboard') return renderDashboard();
+    if (section === 'products') return <><div className="local-demo-section-heading"><div><h2><T>Products</T></h2><p><T>Sample product inventory · edits are saved in this browser only.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('product')}><T>Add product</T></button></div>{renderProductTable()}</>;
+    if (section === 'stock') return <><div className="local-demo-section-heading"><div><h2><T>Stock</T></h2><p><T>Product and sample-material counts for this browser.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('material')}><T>Add material</T></button></div><section className="local-demo-panel local-stock-panel"><h3><T>Materials inventory</T></h3>{renderMaterialsTable()}</section><section className="local-demo-panel local-stock-panel"><h3><T>Products at a glance</T></h3>{renderProductTable()}</section></>;
+    if (section === 'sales') return <><div className="local-demo-section-heading"><div><h2><T>Sales</T></h2><p><T>Sample order activity · no real sales are recorded.</T></p></div><span className="demo-summary-pill">{openOrders} <T>open sample orders</T></span></div>{renderSales()}</>;
+    return <><div className="local-demo-section-heading"><div><h2><T>Payment proofs</T></h2><p><T>Sample receipt previews show the chosen method; they are not real transactions.</T></p></div><span className="demo-summary-pill">{pendingPayments} <T>waiting for review</T></span></div>{renderPayments()}</>;
   };
 
-  const nav = [['products', 'Products'], ['materials', 'Materials'], ['orders', 'Orders & payments']];
-  return <main className="staff-wrap local-demo-wrap">
-    <section className="workspace local-demo-workspace" aria-labelledby="demo-title">
-      <div className="notice demo-warning local-demo-warning" role="note">
-        <strong><T>DEMO ONLY: edits stay in this browser and are not shared with the brand or other staff.</T></strong>
-        <p><T>All names, stock counts, and orders here are fictional examples. This panel does not change the real shop.</T></p>
-      </div>
-      {storageUnavailable && <div className="notice global-notice error" role="alert"><T>Browser storage is unavailable, so demo changes may not be saved.</T></div>}
-      <div className="workspace-heading local-demo-heading">
-        <div><p className="eyebrow"><T>STAFF DEMO</T></p><h1 id="demo-title"><T>Sample staff dashboard</T></h1></div>
-        <div className="session-controls local-demo-controls">
-          <button className="quiet-button" type="button" onClick={reset}><T>Reset demo</T></button>
-          <button className="quiet-button" type="button" onClick={exit}><T>Back to staff sign-in</T></button>
-        </div>
-      </div>
-      <div className="metric-grid local-demo-metrics">
-        {[[t('Products'), data.products.length], [t('Materials'), data.materials.length], [t('Low stock'), lowStockCount], [t('Open sample orders'), openOrders]].map(([label, count]) => <article className="metric-card" key={label}><span>{label}</span><strong>{count}</strong></article>)}
-      </div>
-      <nav className="staff-nav local-demo-nav" aria-label={t('Sample admin sections')}>
-        {nav.map(([key, label]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => { setForm(null); setSection(key); }}><T>{label}</T></button>)}
+  const activeLabel = navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
+  return <main className="local-admin-layout">
+    <aside className="local-demo-sidebar">
+      <div className="local-demo-brand"><span className="local-demo-logo" aria-hidden="true">A</span><span><strong>Abigail Hair Food</strong><small><T>Sample portal</T></small></span></div>
+      <div className="local-demo-profile"><span className="local-demo-avatar" aria-hidden="true">S</span><span><strong><T>Sample staff</T></strong><small><T>Browser-only workspace</T></small></span></div>
+      <nav className="local-demo-side-nav" aria-label={t('Sample admin sections')}>
+        {navItems.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => { setForm(null); setSection(key); }}><span className="local-demo-nav-icon" aria-hidden="true">{icon}</span><T>{label}</T>{key === 'payments' && pendingPayments > 0 && <span className="local-demo-nav-count">{pendingPayments}</span>}</button>)}
       </nav>
-      <div className={`notice global-notice${notice ? ' success' : ''}`} role="status" aria-live="polite">{notice && <T>{notice}</T>}</div>
-
+      <div className="local-demo-sidebar-bottom"><button type="button" onClick={reset}>↻ <T>Reset demo</T></button><Link to="/"><span aria-hidden="true">⌂</span><T>Storefront</T></Link><button type="button" onClick={exit}>↪ <T>Exit demo</T></button></div>
+    </aside>
+    <section className="local-demo-main" aria-labelledby="local-demo-title">
+      <div className="local-demo-notices">
+        <div className="notice demo-warning local-demo-warning" role="note"><strong><T>DEMO ONLY: edits stay in this browser and are not shared with the brand or other staff.</T></strong><p><T>All names, stock counts, payment proofs, and orders here are fictional examples. This panel does not change the real shop.</T></p></div>
+        {storageUnavailable && <div className="notice global-notice error" role="alert"><T>Browser storage is unavailable, so demo changes may not be saved.</T></div>}
+        {notice && <div className="notice global-notice success" role="status" aria-live="polite"><T>{notice}</T></div>}
+      </div>
+      <header className="local-demo-page-heading"><div><p className="eyebrow"><T>{activeLabel}</T></p><h1 id="local-demo-title"><T>Welcome back!</T></h1><p><T>Sample staff</T> · Abigail Hair Food</p></div><span className="local-demo-mode-pill"><T>Browser-only demo</T></span></header>
       {form && <form className="staff-card form-grid local-demo-form" onSubmit={saveItem}>
         <h3><T>{form.item.id ? 'Edit' : 'Add'}</T> <T>{form.type === 'product' ? 'product' : 'material'}</T></h3>
         <label><T>{form.type === 'product' ? 'Product name' : 'Material name'}</T><input required maxLength="120" value={form.item.name} onChange={event => updateForm('name', event.target.value)}/></label>
@@ -139,29 +191,7 @@ export default function LocalAdminDemo({ onExit }) {
         </>}
         <div className="form-actions"><button className="button button-dark" type="submit"><T>Save changes</T></button><button className="quiet-button" type="button" onClick={() => setForm(null)}><T>Cancel</T></button></div>
       </form>}
-
-      {section === 'products' && <>
-        <div className="section-intro split local-demo-section-heading"><div><h2><T>Sample product inventory</T></h2><p><T>Change these fictional records; edits are stored only in this browser.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('product')}><T>Add product</T></button></div>
-        <div className="table-scroll"><table className="inventory-table local-demo-table"><thead><tr>{['Product', 'Price', 'Stock level', 'Status', 'Actions'].map(label => <th scope="col" key={label}><T>{label}</T></th>)}</tr></thead><tbody>
-          {data.products.map(item => { const state = stockState(item); return <tr key={item.id}><td><div className="table-product"><span className="table-thumb" aria-hidden="true">{item.name.slice(0, 1)}</span><span><b>{item.name}</b><small>{item.code} · {item.category}</small></span></div></td><td>{priceLabel(item, t)}</td><td>{item.stock ?? <T>Not counted</T>} {item.stockUnit}</td><td><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span><small className={`sample-label${item.enabled ? '' : ' sample-label-muted'}`}>{item.enabled ? t('Shown in sample catalog') : t('Hidden')}</small></td><td><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('product', item)}><T>Edit</T></button><button className="small-button" type="button" onClick={() => toggleProduct(item)}><T>{item.enabled ? 'Hide' : 'Show'}</T></button><button className="small-button danger" type="button" onClick={() => removeItem('product', item)}><T>Remove</T></button></div></td></tr>; })}
-        </tbody></table></div>
-      </>}
-
-      {section === 'materials' && <>
-        <div className="section-intro split local-demo-section-heading"><div><h2><T>Sample materials inventory</T></h2><p><T>These supplies are invented examples for the demo.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('material')}><T>Add material</T></button></div>
-        <div className="table-scroll"><table className="inventory-table material-table local-demo-table"><thead><tr>{['Material', 'Category', 'Stock level', 'Supplier', 'Status', 'Actions'].map(label => <th scope="col" key={label}><T>{label}</T></th>)}</tr></thead><tbody>
-          {data.materials.map(item => { const state = stockState(item, true); return <tr key={item.id}><td><b>{item.name}</b><small className="sample-label">{t('Example row')}</small></td><td>{item.category || '—'}</td><td>{item.quantity ?? <T>Not counted</T>} {item.unit}</td><td>{item.supplier || '—'}</td><td><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span></td><td><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('material', item)}><T>Edit</T></button><button className="small-button danger" type="button" onClick={() => removeItem('material', item)}><T>Remove</T></button></div></td></tr>; })}
-        </tbody></table></div>
-      </>}
-
-      {section === 'orders' && <>
-        <div className="section-intro"><h2><T>Sample orders</T></h2><p><T>These fictional order cards do not send messages, collect payments, or update the shop.</T></p></div>
-        <div className="staff-order-list local-demo-orders">{data.orders.map(order => <article className="staff-order-card" key={order.id}>
-          <div className="staff-order-heading"><div><p className="eyebrow"><T>SAMPLE ORDER</T> · {order.id}</p><h3>{order.customer}</h3></div><span className="status-pill">{t(order.status)}</span></div>
-          <p className="staff-order-note">{order.items}{order.totalETB != null && <> · <T>Sample total</T>: ETB {Number(order.totalETB).toLocaleString('en-ET')}</>}</p>
-          <div className="order-advance-actions"><button className="small-button selected" type="button" disabled={!orderNext[order.status]} onClick={() => advanceOrder(order)}><T>{orderNext[order.status] ? 'Advance sample order' : 'Completed'}</T></button></div>
-        </article>)}</div>
-      </>}
+      <div className="local-demo-content">{renderSection()}</div>
     </section>
   </main>;
 }

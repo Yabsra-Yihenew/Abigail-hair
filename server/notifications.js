@@ -10,7 +10,8 @@ export async function notifyPaymentProof(config, { order, payment }) {
     `Customer: ${order.customer.name}`,
     `Items:`,
     items,
-    `Declared amount: ${payment.amountETB == null ? 'not provided' : `ETB ${Number(payment.amountETB).toFixed(2)}`}`
+    `Declared amount: ${payment.amountETB == null ? 'not provided' : `ETB ${Number(payment.amountETB).toFixed(2)}`}`,
+    `Payment method: ${payment.paymentMethod === 'telebirr' ? 'Telebirr' : payment.paymentMethod === 'bank' ? 'Bank transfer' : 'not specified'}`
   ];
   if (config.publicAppUrl) lines.push(`Review: ${config.publicAppUrl.replace(/\/$/, '')}/admin?section=orders`);
 

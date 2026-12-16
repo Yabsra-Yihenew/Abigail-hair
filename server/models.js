@@ -45,6 +45,7 @@ const paymentSchema = new mongoose.Schema({
   mimeType: { type: String, required: true, enum: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] },
   originalName: { type: String, required: true, maxlength: 120 }, size: { type: Number, required: true, min: 1, max: 5 * 1024 * 1024 },
   amountETB: { type: Number, default: null, min: 0 },
+  paymentMethod: { type: String, enum: ['bank', 'telebirr', 'unknown'], default: 'unknown' },
   status: { type: String, enum: ['submitted', 'approved', 'rejected'], default: 'submitted' },
   rejectionReason: { type: String, default: '' }, reviewedAt: { type: Date, default: null }
 }, options);
