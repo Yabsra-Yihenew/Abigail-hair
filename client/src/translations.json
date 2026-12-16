@@ -1276,5 +1276,7 @@
   "Tell the customer what needs to be corrected:": "ለደንበኛው ምን ማስተካከል እንዳለበት ይንገሩ፦",
   "Payment approved. The order is marked paid.": "ክፍያው ጸድቋል። ትዕዛዙ እንደተከፈለ ተመዝግቧል።",
   "Payment proof rejected. The customer can upload a corrected proof.": "የክፍያ ማስረጃው ውድቅ ተደርጓል። ደንበኛው የተስተካከለ ማስረጃ መላክ ይችላል።",
-  "Order status updated.": "የትዕዛዙ ሁኔታ ተዘምኗል።"
+  "Order status updated.": "የትዕዛዙ ሁኔታ ተዘምኗል።",
+  "Fictional proof reviews · changes stay in this browser.": "የምሳሌ ደረሰኞች ግምገማ · ለውጦቹ በዚህ አሳሽ ብቻ ይቀመጣሉ።",
+  "Ref": "ማጣቀሻ"
 }

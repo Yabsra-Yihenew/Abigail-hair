@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createAdminDemoData, readAdminDemoData, resetAdminDemoData, writeAdminDemoData } from '../lib/adminDemoStore';
+import AdminPayments from './AdminPayments';
 import { T, useLanguage } from '../context/LanguageContext';
 
 const orderNext = { 'Paid · sample only': 'Preparing', Preparing: 'Ready', Ready: 'Completed' };
@@ -22,6 +23,25 @@ function priceLabel(product, t) {
 
 function methodLabel(method, t) {
   return method === 'telebirr' ? t('Telebirr') : method === 'bank' ? t('Bank transfer') : t('Not provided');
+}
+
+function demoOrderStatus(status) {
+  return ({
+    'Payment submitted': 'payment_submitted',
+    'Awaiting payment': 'awaiting_payment',
+    'Paid · sample only': 'paid',
+    Preparing: 'processing',
+    Ready: 'ready',
+    Completed: 'completed',
+    Cancelled: 'cancelled'
+  })[status] || 'pending_review';
+}
+
+function demoOrderItems(value) {
+  return String(value || '').split(/\s*[·,]\s*/u).filter(Boolean).map(description => {
+    const match = description.match(/^(.*?)\s*[×x]\s*(\d+)\s*$/u);
+    return { code: '', name: match?.[1]?.trim() || description.trim(), quantity: Number(match?.[2]) || 1 };
+  });
 }
 
 export default function LocalAdminDemo({ onExit }) {
@@ -47,6 +67,17 @@ export default function LocalAdminDemo({ onExit }) {
   const totalProductStock = data.products.reduce((total, item) => total + (Number(item.stock) || 0), 0);
   const pendingPayments = data.payments.filter(payment => payment.status === 'submitted').length;
   const openOrders = data.orders.filter(order => order.status !== 'Completed').length;
+  const paymentOrders = useMemo(() => data.orders.map(order => ({
+    ...order,
+    customer: { name: order.customer, phone: '' },
+    items: demoOrderItems(order.items),
+    status: demoOrderStatus(order.status),
+    payments: data.payments.filter(payment => payment.orderId === order.id).map(payment => ({
+      ...payment,
+      mimeType: 'image/svg+xml',
+      originalName: payment.proofPath?.split('/').pop() || 'sample-receipt.svg'
+    }))
+  })), [data]);
 
   const openForm = (type, item = {}) => {
     const defaults = type === 'product'
@@ -83,18 +114,22 @@ export default function LocalAdminDemo({ onExit }) {
     products: current.products.map(row => row.id === item.id ? { ...row, enabled: !row.enabled } : row)
   }));
 
-  const advanceOrder = order => {
-    const status = orderNext[order.status];
+  const advanceOrder = (order, nextStatus) => {
+    const status = nextStatus
+      ? ({ processing: 'Preparing', ready: 'Ready', completed: 'Completed' })[nextStatus]
+      : orderNext[order.status];
     if (!status) return;
     setData(current => ({ ...current, orders: current.orders.map(row => row.id === order.id ? { ...row, status } : row) }));
     setNotice('Sample order updated in this browser.');
   };
 
   const reviewPayment = (payment, status) => {
+    const rejectionReason = status === 'rejected' ? window.prompt(t('Tell the customer what needs to be corrected:'))?.trim() || '' : '';
+    if (status === 'rejected' && !rejectionReason) return;
     const orderStatus = status === 'approved' ? 'Paid · sample only' : 'Awaiting payment';
     setData(current => ({
       ...current,
-      payments: current.payments.map(row => row.id === payment.id ? { ...row, status } : row),
+      payments: current.payments.map(row => row.id === payment.id ? { ...row, status, rejectionReason } : row),
       orders: current.orders.map(row => row.id === payment.orderId ? { ...row, status: orderStatus } : row)
     }));
     setNotice(status === 'approved' ? 'Sample payment approved in this browser.' : 'Sample proof rejected in this browser.');
@@ -123,13 +158,13 @@ export default function LocalAdminDemo({ onExit }) {
     <div className="local-demo-list-end"><strong>{order.totalETB == null ? t('Price not confirmed') : `ETB ${Number(order.totalETB).toLocaleString('en-ET')}`}</strong><span className="status-pill">{t(order.status)}</span>{orderNext[order.status] && <button className="small-button" type="button" onClick={() => advanceOrder(order)}><T>Advance sample order</T></button>}</div>
   </article>)}</div>;
 
-  const renderPayments = () => <div className="local-demo-payment-list">{data.payments.map(payment => <article className="local-demo-payment-card" key={payment.id}>
-    <a className="local-demo-proof" href={payment.proofPath} target="_blank" rel="noopener noreferrer"><img src={payment.proofPath} alt={t('Sample payment proof image')}/><span><T>Open image</T> ↗</span></a>
-    <div className="local-demo-payment-copy"><div className="local-demo-payment-top"><span className={`payment-method-chip method-${payment.paymentMethod}`}>{methodLabel(payment.paymentMethod, t)}</span><span className={`status-pill ${payment.status === 'approved' ? 'is-on' : payment.status === 'rejected' ? 'status-out' : 'status-low'}`}><T>{payment.status === 'submitted' ? 'Waiting for review' : payment.status === 'approved' ? 'Approved · demo' : 'Rejected · demo'}</T></span></div>
-      <h3>{payment.customer}</h3><p><T>Sample order</T> · {payment.orderId} · {payment.createdAt}</p><strong>ETB {Number(payment.amountETB).toLocaleString('en-ET')}</strong>
-      {payment.status === 'submitted' && <div className="order-proof-actions"><button className="small-button selected" type="button" onClick={() => reviewPayment(payment, 'approved')}><T>Approve sample payment</T></button><button className="small-button danger" type="button" onClick={() => reviewPayment(payment, 'rejected')}><T>Reject sample proof</T></button></div>}
-    </div>
-  </article>)}</div>;
+  const renderPayments = () => <AdminPayments
+    orders={paymentOrders}
+    pendingPaymentProofs={pendingPayments}
+    onReviewPayment={reviewPayment}
+    onAdvanceOrder={advanceOrder}
+    onRefresh={() => setData(readAdminDemoData())}
+  />;
 
   const renderDashboard = () => <>
     {outOfStockCount > 0 && <button className="local-demo-alert" type="button" onClick={() => setSection('stock')}><span className="local-demo-alert-icon" aria-hidden="true">△</span><span><strong>{outOfStockCount} <T>{outOfStockCount === 1 ? 'product out of stock' : 'products out of stock'}</T></strong><small><T>Tap to view stock details</T></small></span><span className="local-demo-alert-arrow" aria-hidden="true">→</span></button>}
@@ -151,10 +186,13 @@ export default function LocalAdminDemo({ onExit }) {
     if (section === 'products') return <><div className="local-demo-section-heading"><div><h2><T>Products</T></h2><p><T>Sample product inventory · edits are saved in this browser only.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('product')}><T>Add product</T></button></div>{renderProductTable()}</>;
     if (section === 'stock') return <><div className="local-demo-section-heading"><div><h2><T>Stock</T></h2><p><T>Product and sample-material counts for this browser.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('material')}><T>Add material</T></button></div><section className="local-demo-panel local-stock-panel"><h3><T>Materials inventory</T></h3>{renderMaterialsTable()}</section><section className="local-demo-panel local-stock-panel"><h3><T>Products at a glance</T></h3>{renderProductTable()}</section></>;
     if (section === 'sales') return <><div className="local-demo-section-heading"><div><h2><T>Sales</T></h2><p><T>Sample order activity · no real sales are recorded.</T></p></div><span className="demo-summary-pill">{openOrders} <T>open sample orders</T></span></div>{renderSales()}</>;
-    return <><div className="local-demo-section-heading"><div><h2><T>Payment proofs</T></h2><p><T>Sample receipt previews show the chosen method; they are not real transactions.</T></p></div><span className="demo-summary-pill">{pendingPayments} <T>waiting for review</T></span></div>{renderPayments()}</>;
+    if (section === 'payments') return renderPayments();
+    return null;
   };
 
-  const activeLabel = navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
+  const activeLabel = section === 'payments' ? 'SALES' : navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
+  const pageTitle = section === 'payments' ? 'Payment verification' : 'Welcome back!';
+  const pageSubtitle = section === 'payments' ? 'Fictional proof reviews · changes stay in this browser.' : 'Sample staff · Abigail Hair Food';
   return <main className="local-admin-layout">
     <aside className="local-demo-sidebar">
       <div className="local-demo-brand"><span className="local-demo-logo" aria-hidden="true">A</span><span><strong>Abigail Hair Food</strong><small><T>Sample portal</T></small></span></div>
@@ -170,7 +208,7 @@ export default function LocalAdminDemo({ onExit }) {
         {storageUnavailable && <div className="notice global-notice error" role="alert"><T>Browser storage is unavailable, so demo changes may not be saved.</T></div>}
         {notice && <div className="notice global-notice success" role="status" aria-live="polite"><T>{notice}</T></div>}
       </div>
-      <header className="local-demo-page-heading"><div><p className="eyebrow"><T>{activeLabel}</T></p><h1 id="local-demo-title"><T>Welcome back!</T></h1><p><T>Sample staff</T> · Abigail Hair Food</p></div><span className="local-demo-mode-pill"><T>Browser-only demo</T></span></header>
+      <header className="local-demo-page-heading"><div><p className="eyebrow"><T>{activeLabel}</T></p><h1 id="local-demo-title"><T>{pageTitle}</T></h1><p><T>{pageSubtitle}</T></p></div><span className="local-demo-mode-pill"><T>Browser-only demo</T></span></header>
       {form && <form className="staff-card form-grid local-demo-form" onSubmit={saveItem}>
         <h3><T>{form.item.id ? 'Edit' : 'Add'}</T> <T>{form.type === 'product' ? 'product' : 'material'}</T></h3>
         <label><T>{form.type === 'product' ? 'Product name' : 'Material name'}</T><input required maxLength="120" value={form.item.name} onChange={event => updateForm('name', event.target.value)}/></label>
