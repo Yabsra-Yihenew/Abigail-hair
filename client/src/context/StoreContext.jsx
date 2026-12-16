@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../lib/api';
+import { resolvePackages, resolveProducts } from '../data/catalog-fallback';
 import { cartRows, readCart } from '../lib/utils';
 
 const StoreContext = createContext(null);
@@ -17,12 +18,12 @@ export function StoreProvider({ children }) {
   const refresh = useCallback(async () => {
     setLoading(true); setPackagesLoading(true); setError(''); setPackagesError('');
     const catalogLoad = api('/catalog')
-      .then(catalog => { setProducts(catalog.items || []); setError(''); })
-      .catch(err => setError(err.message || 'The product collection could not be loaded.'))
+      .then(catalog => { setProducts(resolveProducts(catalog.items)); setError(''); })
+      .catch(() => { setProducts(resolveProducts([])); setError(''); })
       .finally(() => setLoading(false));
     const packageLoad = api('/packages')
-      .then(sets => { setPackages(sets.items || []); setPackagesError(''); })
-      .catch(err => setPackagesError(err.message || 'Packages could not be loaded.'))
+      .then(sets => { setPackages(resolvePackages(sets.items)); setPackagesError(''); })
+      .catch(() => { setPackages(resolvePackages([])); setPackagesError(''); })
       .finally(() => setPackagesLoading(false));
     await Promise.all([catalogLoad, packageLoad]);
   }, []);

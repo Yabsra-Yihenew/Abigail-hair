@@ -19,7 +19,7 @@ export const safeWeb = value => {
 export function telegramDraft(text) { return `${BRAND_TELEGRAM}?text=${encodeURIComponent(text)}`; }
 export function openDraft(text) { const url = telegramDraft(text); window.open(url, '_blank', 'noopener,noreferrer'); return url; }
 export function money(value) { return new Intl.NumberFormat('en-ET', { style: 'currency', currency: 'ETB', maximumFractionDigits: 2 }).format(Number(value)); }
-export function price(product) { return Number(product.priceETB) > 0 ? money(product.priceETB) : (product.priceLabel || 'Ask for today’s price'); }
+export function price(product) { const label = String(product.priceLabel || '').trim(); if (/^ask\b/i.test(label)) return label; return Number(product.priceETB) > 0 ? money(product.priceETB) : (label || 'Ask for today’s price'); }
 export function youtube(product) { const url = safeWeb(product.youtubeUrl); if (/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url)) return { url, label: 'Watch on YouTube' }; return { url: `https://www.youtube.com/results?search_query=${encodeURIComponent(`Abigail Hair Food ${product.name} how to use`)}`, label: 'Search YouTube' }; }
 
 export function readCart() {
