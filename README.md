@@ -30,9 +30,9 @@ npm run dev
 ## Orders and payment proofs
 
 1. A customer submits the items, name, and phone number from the bag. The server snapshots the selected product names and creates a private order link with a random access token; only its hash is stored.
-2. Staff opens **Orders & payments** in `/admin`, confirms the ETB total, and enters the manual bank/mobile-money payment instructions. The customer sees these on the private order page.
+2. Staff signs into `/admin`, reviews the live dashboard, then opens **Orders** to confirm the ETB total and manual bank/mobile-money payment instructions. The customer sees these on the private order page.
 3. The customer uploads a JPG, PNG, WebP, or PDF receipt (maximum 5 MB), selects Bank transfer or Telebirr, and may report the amount paid. Proofs are not public; staff must be signed in to view the receipt image/PDF and selected method. Staff can approve or reject a proof, then move paid orders through processing, ready, and completed.
-4. The dashboard polls for new payment proofs and shows a review badge. To send Telegram alerts too, configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` in the API environment. Create a bot with Telegram's BotFather and start a chat with it (or add it to a private admin group); set `PUBLIC_APP_URL` to include a staff-dashboard link. Never put the bot token in frontend variables or Git.
+4. The staff dashboard summarizes verified payment revenue, today's orders, stock alerts, top-selling products, recent orders, and pending receipt screenshots; the **Payments** queue polls for new proofs and shows a review badge. To send Telegram alerts too, configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_ADMIN_CHAT_ID` in the API environment. Create a bot with Telegram's BotFather and start a chat with it (or add it to a private admin group); set `PUBLIC_APP_URL` to include a staff-dashboard link. Never put the bot token in frontend variables or Git.
 
 This is a **manual payment workflow**, not an online payment gateway. The catalog shows the supplied figures: Kids Hair Oil and Hair Oil are listed at 1500 with currency unconfirmed; Treatment Oil, Hair Cleanser, Herbal Powder Hair Mask, and Moisturizer Cream have supplied ETB prices. The Anti-Dandruff Oil price and package totals remain unlisted. Staff confirms every final order total and payment instructions, then reviews each receipt before marking an order paid. Product images can be added to the catalog later.
 
@@ -72,7 +72,7 @@ The frontend uses relative `/api` by default when hosted with Express. All clien
 | POST | `/api/orders/:id/payments` | Customer access token in header; multipart proof upload |
 | POST | `/api/auth/login`, `/api/auth/logout` | Login / logout |
 | GET | `/api/auth/me` | Staff session |
-| GET | `/api/orders` | Staff; includes pending-proof count |
+| GET | `/api/orders` | Staff; latest 200 orders plus any older pending-proof orders, pending-proof count, and total-order count |
 | PATCH | `/api/orders/:id` | Staff; confirm total/instructions and fulfillment status |
 | GET | `/api/orders/:id/payments/:paymentId/proof` | Staff only |
 | PATCH | `/api/payments/:id` | Staff; approve or reject a proof |

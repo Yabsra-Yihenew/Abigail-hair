@@ -185,12 +185,14 @@ export function createApp({ store, config, sessionStore, notifyAdmin } = {}) {
   }));
 
   router.get('/orders', staff, asyncRoute(async (_req, res) => {
-    const orders = (await store.list('orders'))
-      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime())
-      .slice(0, 200);
+    const allOrders = (await store.list('orders'))
+      .sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+    const allPayments = await store.list('payments');
+    const pendingPayments = allPayments.filter(payment => payment.status === 'submitted');
+    const pendingOrderIds = new Set(pendingPayments.map(payment => payment.orderId));
+    const orders = allOrders.filter((order, index) => index < 200 || pendingOrderIds.has(order.id));
     const items = await Promise.all(orders.map(async order => adminOrder(order, await orderPayments(order.id))));
-    const pendingPaymentProofs = items.reduce((count, order) => count + order.payments.filter(payment => payment.status === 'submitted').length, 0);
-    res.json({ items, counts: { pendingPaymentProofs } });
+    res.json({ items, counts: { pendingPaymentProofs: pendingPayments.length, totalOrders: allOrders.length } });
   }));
 
   router.get('/orders/:id', asyncRoute(async (req, res) => {

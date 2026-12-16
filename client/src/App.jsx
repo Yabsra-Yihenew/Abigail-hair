@@ -17,7 +17,7 @@ export default function App() {
   const location = useLocation(); const admin = location.pathname === '/admin' || location.pathname === '/admin/' || location.pathname === '/admin.html'; const demoAdmin = admin && new URLSearchParams(location.search).get('demo') === '1'; const home = location.pathname === '/' || location.pathname === '/index.html';
   useEffect(() => {
     document.body.className = admin ? `staff-page${demoAdmin ? ' staff-demo-page' : ''}` : `modern-store${home ? ' home-page' : ''}`;
-    const titles = { '/': 'Abigail Hair Food — Simple, thoughtful care', '/shop': 'Shop — Abigail Hair Food', '/guide': 'How to Use — Abigail Hair Food', '/contact': 'Contact — Abigail Hair Food', '/order': 'Review your bag — Abigail Hair Food', '/admin': 'Staff sign-in — Abigail Hair Food' };
+    const titles = { '/': 'Abigail Hair Food — Simple, thoughtful care', '/shop': 'Shop — Abigail Hair Food', '/guide': 'How to Use — Abigail Hair Food', '/contact': 'Contact — Abigail Hair Food', '/order': 'Review your bag — Abigail Hair Food', '/admin': 'Staff workspace — Abigail Hair Food' };
     document.title = demoAdmin ? 'Sample staff dashboard — Abigail Hair Food' : location.pathname.startsWith('/order/') ? titles['/order'] : titles[location.pathname] || titles['/'];
     if (location.hash && !location.hash.startsWith('#token=')) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
     else window.scrollTo({ top: 0, behavior: 'auto' });

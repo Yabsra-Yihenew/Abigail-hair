@@ -126,6 +126,7 @@ test('customers create orders, upload private payment proofs, and staff review t
   assert.equal(notifications.length, 1); assert.equal(notifications[0].order.id, initial.id); assert.equal(notifications[0].payment.paymentMethod, 'bank');
   const adminOrders = await agent.get('/api/orders').expect(200);
   assert.equal(adminOrders.body.counts.pendingPaymentProofs, 1);
+  assert.equal(adminOrders.body.counts.totalOrders, 1);
   const payment = adminOrders.body.items.find(item => item.id === initial.id).payments[0];
   assert.equal(adminOrders.body.items.find(item => item.id === initial.id).accessTokenHash, undefined);
   await agent.patch(`/api/orders/${initial.id}`).send({ status: 'cancelled' }).expect(409);
@@ -150,6 +151,30 @@ test('customers create orders, upload private payment proofs, and staff review t
   const completed = await agent.patch(`/api/orders/${initial.id}`).send({ status: 'completed' }).expect(200);
   assert.equal(completed.body.order.status, 'completed');
   await request(app).get(`/api/orders/${initial.id}`).set('X-Order-Token', accessToken).expect(200);
+});
+
+test('admin order list keeps old pending proofs visible outside the latest 200 and reports total count', async () => {
+  const oldOrderIds = [];
+  for (let index = 0; index < 205; index += 1) {
+    const id = `old-order-${String(index).padStart(3, '0')}`;
+    oldOrderIds.push(id);
+    await store.put('orders', {
+      id, accessTokenHash: 'not-returned', customer: { name: `Old customer ${index}`, phone: '+251911000000' }, items: [],
+      totalETB: 100, paymentInstructions: 'Transfer to the shop.', status: 'completed', adminNote: '',
+      createdAt: new Date(Date.UTC(2020, 0, 1 + index)).toISOString(), updatedAt: new Date(Date.UTC(2020, 0, 1 + index)).toISOString()
+    });
+  }
+  await store.put('payments', { id: 'old-pending-proof', orderId: oldOrderIds[0], status: 'submitted', createdAt: '2020-01-01T00:00:00.000Z' });
+  try {
+    const response = await agent.get('/api/orders').expect(200);
+    assert.equal(response.body.counts.totalOrders, 206);
+    assert.equal(response.body.counts.pendingPaymentProofs, 1);
+    assert.ok(response.body.items.length > 200);
+    assert.ok(response.body.items.some(order => order.id === oldOrderIds[0]));
+  } finally {
+    await store.remove('payments', 'old-pending-proof');
+    await Promise.all(oldOrderIds.map(id => store.remove('orders', id)));
+  }
 });
 
 test('configured frontend can preflight the private order-token header', async () => {
