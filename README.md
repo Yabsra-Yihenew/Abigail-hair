@@ -55,7 +55,7 @@ Cloudflare Pages can still host the static React build, but **it cannot run this
 
 - Frontend build environment: `VITE_API_URL=https://your-api.example/api`
 - API environment: `CLIENT_ORIGIN=https://your-frontend.example`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`
-- Cloudflare Pages build command: `npm run build`; output directory: `dist`; add an SPA fallback for client-side routes (`/*` → `/index.html`). The included `client/public/_redirects` file is copied into `dist` and provides that fallback.
+- Cloudflare Pages build command: `npm run build`; output directory: `dist`. Pages serves `index.html` for client-side routes when there is no top-level `404.html`. For Workers deployed with `npx wrangler deploy`, SPA fallback is configured in `wrangler.jsonc` with `assets.not_found_handling: "single-page-application"`; do not add a catch-all `_redirects` rule, which Wrangler rejects as an infinite loop.
 
 The frontend uses relative `/api` by default when hosted with Express. All client-side routes have legacy `.html` redirects for the deployed site's URLs.
 
