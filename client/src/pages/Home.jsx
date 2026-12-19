@@ -29,7 +29,7 @@ export default function Home() {
         <p className="eyebrow">ABIGAIL HAIR FOOD</p>
         <h1 id="hero-title"><T>Your hair care.</T><br/><T>Made simple.</T></h1>
         <p><T>Explore our oils, masks and moisture care. Find what you need, with product guides to help you choose.</T></p>
-        <div className="hero-actions"><Link className="button button-light hero-collection-button" to="/shop"><Icon name="arrow"/><T>Shop now</T></Link><Link className="button button-light" to="/guide"><T>How to use</T></Link></div>
+        <div className="hero-actions"><Link className="button button-dark hero-collection-button" to="/shop"><Icon name="arrow"/><T>Shop now</T></Link><Link className="button button-light" to="/guide"><T>How to use</T></Link></div>
         <div className="hero-shortcuts"><Link to="/shop?category=Treatments"><T>Oils &amp; masks</T></Link><Link to="/shop?category=Moisturize"><T>Moisture care</T></Link><Link to="/contact"><T>Ask the shop</T></Link></div>
       </div>
       <div className="store-hero-image"><img src={HOME_HERO_IMAGE} alt={t('Abigail Hair Food hair-care collection')} fetchpriority="high"/><div className="hero-image-label"><span>ABIGAIL HAIR FOOD</span><b><T>Our products</T></b><Link to="/shop"><T>View all products</T> →</Link></div></div>

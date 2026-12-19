@@ -194,13 +194,20 @@
 /* Uploaded brand logo and matching shop icons in the two homepage CTA areas. */
 .wordmark-logo {
   display: block;
-  width: 112px;
-  height: 72px;
+  width: 88px;
+  height: 56px;
   object-fit: contain;
 }
-.footer-mark .wordmark-logo { width: 128px; height: 82px; }
+.footer-mark .wordmark-logo { width: 96px; height: 62px; }
 .hero-collection-button { gap: 10px; }
 .hero-collection-button svg { width: 20px; height: 20px; flex: 0 0 auto; }
+.store-hero .hero-shortcuts a {
+  text-decoration: underline;
+  text-decoration-color: #b7d7a8;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.store-hero .hero-shortcuts a:hover { text-decoration-color: #7fa66a; }
 
 /* Package photos keep their native 4:3 shape instead of becoming collages. */
 .modern-store .bundle-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -240,14 +247,27 @@
 }
 .faq-section > .quick-question .question-status { grid-area: status; }
 
+/* Keep the home question form compact and centered, as requested. */
+.home-page .faq-section > .quick-question {
+  max-width: 860px;
+  margin: 24px auto 0;
+  padding: 18px;
+  gap: 10px 16px;
+}
+.home-page .faq-section > .quick-question textarea { min-height: 90px; }
+.home-page .faq-section > .quick-question .button {
+  min-height: 44px;
+  padding: 10px 14px;
+}
+
 @media (max-width: 1100px) {
   .modern-store .bundle-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .modern-store .bundle-grid { grid-template-columns: 1fr; }
   .modern-store .package-media--single { height: auto; min-height: 0; }
-  .wordmark-logo { width: 76px; height: 48px; }
-  .footer-mark .wordmark-logo { width: 100px; height: 64px; }
+  .wordmark-logo { width: 56px; height: 36px; }
+  .footer-mark .wordmark-logo { width: 76px; height: 48px; }
   .faq-section > .quick-question {
     grid-template-columns: 1fr;
     grid-template-areas: 'label' 'textarea' 'button' 'status';
