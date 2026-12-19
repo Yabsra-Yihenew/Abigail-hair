@@ -71,6 +71,7 @@ export const FALLBACK_PRODUCTS = [
     "instructions": "Apply to wet hair before washing.\nMassage gently to distribute the oil.\nA separate supplied direction says to leave it on for about 3 hours before washing; confirm the exact sequence with the shop.\nWash as directed on the product package.",
     "youtubeUrl": "",
     "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7705461968827714834",
+    "guideSources": ["https://vt.tiktok.com/ZSGRnT2G5/", "https://vt.tiktok.com/ZSGRnnS5Q/", "https://vt.tiktok.com/ZSGR7REy5/"],
     "verifiedNotes": "The shop describes this as a 6-in-1 pre-wash oil for dry hair and different hair types. One supplied direction says to apply it to wet hair before washing; another says to leave it on for about 3 hours before washing. Confirm the exact sequence with the shop and follow the product label.",
     "enabled": true
   },
@@ -97,7 +98,8 @@ export const FALLBACK_PRODUCTS = [
     "guideNote": "The shop describes this as a pre-wash powder treatment and lists it for dandruff, excess oil and product build-up care. Follow the preparation steps and product label.",
     "instructions": "Mix 2–3 tablespoons of powder with 300 ml of warm water.\nStir until smooth.\nApply evenly to the scalp and hair.\nLeave on for 45–60 minutes.\nRinse thoroughly.",
     "youtubeUrl": "",
-    "guideSource": "",
+    "guideSource": "https://vt.tiktok.com/ZSGRW6JcS/",
+    "guideSources": ["https://vt.tiktok.com/ZSGRW6JcS/"],
     "verifiedNotes": "Product name, ingredients, benefits and 45–60 minute use directions supplied by the shop. The product is described as a 5-in-1 botanical cleanser and treatment.",
     "enabled": true
   },
@@ -126,6 +128,7 @@ export const FALLBACK_PRODUCTS = [
     "instructions": "Mix 2–3 tablespoons of powder with 300 ml of warm water until smooth.\nLet the mixture sit for 2 hours.\nStir over low heat until it forms a smooth paste.\nAdd Abigail Treatment Oil and allow the mixture to cool.\nApply to the scalp; the product description says 45–90 minutes while the FAQ says 45–60 minutes. Confirm the timing with the shop.\nRinse thoroughly.",
     "youtubeUrl": "",
     "guideSource": "https://www.tiktok.com/@mihertzenebe116/video/7703832807683984647",
+    "guideSources": ["https://vt.tiktok.com/ZSGRnT2G5/"],
     "verifiedNotes": "Product name, ingredient list, preparation steps and benefits supplied by the shop. The product description says 45–90 minutes, while the FAQ says 45–60 minutes; confirm the timing with the shop.",
     "enabled": true
   },
@@ -149,7 +152,8 @@ export const FALLBACK_PRODUCTS = [
     "guideNote": "Moisturizer Cream is 200 ml. Follow the product packaging for use directions.",
     "instructions": "Apply a small amount to damp or dry hair, focusing on the lengths and ends. Avoid using too much product at once.",
     "youtubeUrl": "",
-    "guideSource": "",
+    "guideSource": "https://vt.tiktok.com/ZSGRWPnhV/",
+    "guideSources": ["https://vt.tiktok.com/ZSGRWPnhV/"],
     "verifiedNotes": "Product details and ingredients supplied by the shop. Moisturizer Cream is 200 ml.",
     "enabled": true
   },

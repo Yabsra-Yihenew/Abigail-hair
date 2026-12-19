@@ -52,7 +52,7 @@ export default function Home() {
       <div className="home-section-more home-package-more"><Link className="button button-light" to="/shop#packages"><T>Show more</T> →</Link></div>
     </section>
     <section className="tiktok-stories section-wrap" aria-labelledby="tiktok-title"><div className="section-heading"><div><p className="eyebrow"><T>FROM ABIGAIL HAIR FOOD ON TIKTOK</T></p><h2 id="tiktok-title"><T>Stories &amp; product videos</T></h2><p><T>Watch posts from the brand’s public TikTok account.</T></p></div><a className="text-link" href={BRAND_TIKTOK} target="_blank" rel="noopener noreferrer"><T>Visit TikTok</T> ↗</a></div><div className="tiktok-grid">{stories.map(story => <TikTok key={story.id} story={story}/>)}</div></section>
-    <FAQ items={faq} id="home-faq-title" title="Frequently asked questions" defaultOpenFirst><Question id="home-question"/><div className="home-faq-more"><Link className="button button-light" to="/faq"><T>See all FAQs</T> →</Link></div></FAQ>
+    <FAQ items={faq} id="home-faq-title" title="Frequently asked questions" defaultOpenFirst><Question id="home-question"/><div className="home-faq-more"><Link className="button button-light" to="/guide#guide-faq-title"><T>See all FAQs</T> →</Link></div></FAQ>
     <section className="simple-help section-wrap" aria-labelledby="help-title"><div><p className="eyebrow"><T>LET'S FIND YOUR CARE</T></p><h2 id="help-title"><T>Not sure where to start?</T></h2><p><T>Read a product guide or ask us about the right product and today’s price.</T></p></div><div className="simple-help-actions"><Link className="button button-dark" to="/guide"><T>Read product guides</T></Link><Link className="button button-light" to="/contact"><T>Contact us</T></Link></div></section>
   </main>;
 }
