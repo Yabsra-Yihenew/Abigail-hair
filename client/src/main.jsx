@@ -15,5 +15,6 @@ import './styles/orders.css';
 import './styles/store.css';
 import './styles/app.css';
 import './styles/storefront-updates.css';
+import './styles/shop.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><BrowserRouter><LanguageProvider><StoreProvider><App/></StoreProvider></LanguageProvider></BrowserRouter></React.StrictMode>);
