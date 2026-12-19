@@ -2,9 +2,13 @@ import { Link, NavLink } from 'react-router-dom';
 import { useLanguage, T } from '../context/LanguageContext';
 import { useStore } from '../context/StoreContext';
 import { BRAND_TELEGRAM, BRAND_TIKTOK, BOT_TELEGRAM, PHONE, PHONE_LINK } from '../lib/utils';
+import { LOGO_IMAGE } from '../data/product-images';
 import { Icon } from './Icons';
 
-export function Wordmark({ footer = false }) { return <Link className={`wordmark${footer ? ' footer-mark' : ''}`} to="/"><span className="mark">A</span><span>ABIGAIL <small>HAIR FOOD</small></span></Link>; }
+export function Wordmark({ footer = false }) {
+  const { t } = useLanguage();
+  return <Link className={`wordmark${footer ? ' footer-mark' : ''}`} to="/"><img className="wordmark-logo" src={LOGO_IMAGE} alt={t('Abigail Hair Food')}/></Link>;
+}
 
 export function Header({ admin = false }) {
   const { language, setLanguage, t } = useLanguage();

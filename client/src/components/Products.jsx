@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage, T } from '../context/LanguageContext';
 import { useStore } from '../context/StoreContext';
 import { price, safeImage } from '../lib/utils';
-import { bundledProductImage, confirmedProductSize } from '../data/product-images';
+import { bundledPackageImage, bundledProductImage, confirmedProductSize } from '../data/product-images';
 
 function ProductImageSlot({ product, variant }) {
   const { t } = useLanguage();
@@ -59,7 +59,7 @@ export function ShopProduct({ product }) {
 function PackageImageSlot({ pkg, name }) {
   const { t } = useLanguage();
   const [missing, setMissing] = useState(false);
-  const src = safeImage(pkg.imageUrl);
+  const src = bundledPackageImage(pkg) || safeImage(pkg.imageUrl);
   useEffect(() => { setMissing(false); }, [src]);
   return <div className="package-media package-media--single">
     {src && !missing && <img className="is-ready" src={src} alt={name} loading="lazy" onError={() => setMissing(true)}/>}

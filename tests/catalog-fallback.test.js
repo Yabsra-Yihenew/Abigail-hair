@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { FALLBACK_PACKAGES, FALLBACK_PRODUCTS, resolvePackages, resolveProducts } from '../client/src/data/catalog-fallback.js';
-import { HOME_HERO_IMAGE, PRODUCT_IMAGE_PATHS, bundledProductImage, confirmedProductSize } from '../client/src/data/product-images.js';
+import { HOME_HERO_IMAGE, LOGO_IMAGE, PACKAGE_IMAGE_PATHS, PRODUCT_IMAGE_PATHS, bundledPackageImage, bundledProductImage, confirmedProductSize } from '../client/src/data/product-images.js';
 import { price } from '../client/src/lib/utils.js';
 
 const productNames = [
@@ -62,12 +62,22 @@ test('product and guide cards use the exact bundled image manifest and keep an e
     assert.ok(readme.includes(imagePath.split('/').pop()), `README missing ${imagePath}`);
   }
   assert.ok(existsSync(new URL(`../client/public${HOME_HERO_IMAGE}`, import.meta.url)), 'Hero image should exist');
+  assert.ok(existsSync(new URL(`../client/public${LOGO_IMAGE}`, import.meta.url)), 'Uploaded logo should exist');
+
+  for (const pkg of FALLBACK_PACKAGES) {
+    const imagePath = PACKAGE_IMAGE_PATHS[pkg.id];
+    assert.ok(imagePath, `Missing bundled package image manifest entry for ${pkg.id}`);
+    assert.equal(bundledPackageImage(pkg), imagePath);
+    assert.ok(existsSync(new URL(`../client/public${imagePath}`, import.meta.url)), `Missing package image file for ${pkg.id}: ${imagePath}`);
+    assert.ok(readme.includes(imagePath.split('/').pop()), `README missing ${imagePath}`);
+  }
 });
 
-test('size labels never guess when catalog and supplied photo evidence conflict', () => {
-  assert.equal(confirmedProductSize({ code: 'AHF-KIDS-OIL', size: '400 ml' }), '400 ml');
-  assert.equal(confirmedProductSize({ code: 'AHF-OIL', size: '400 ml' }), '');
-  assert.equal(confirmedProductSize({ code: 'AHF-OIL', size: '500 ml' }), '500 ml');
-  assert.equal(confirmedProductSize({ code: 'AHF-CLEANSER', size: '700 g' }), '');
+test('confirmed product sizes are shown without the old conflict suppression', () => {
+  const byCode = Object.fromEntries(FALLBACK_PRODUCTS.map(product => [product.code, product]));
+  assert.equal(confirmedProductSize(byCode['AHF-KIDS-OIL']), '400 ml');
+  assert.equal(confirmedProductSize(byCode['AHF-OIL']), '500 ml');
+  assert.equal(confirmedProductSize(byCode['AHF-CLEANSER']), '700 g');
+  assert.equal(confirmedProductSize(byCode['AHF-CREAM']), '200 ml');
   assert.equal(confirmedProductSize({ code: 'AHF-CREAM', size: '' }), '');
 });
