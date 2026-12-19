@@ -5,6 +5,8 @@ import { FAQ_ITEMS } from '../client/src/data/faq.js';
 
 const translations = JSON.parse(readFileSync(new URL('../client/src/translations.json', import.meta.url), 'utf8'));
 const guidePage = readFileSync(new URL('../client/src/pages/Guide.jsx', import.meta.url), 'utf8');
+const appPage = readFileSync(new URL('../client/src/App.jsx', import.meta.url), 'utf8');
+const faqPage = readFileSync(new URL('../client/src/pages/FAQPage.jsx', import.meta.url), 'utf8');
 const homePage = readFileSync(new URL('../client/src/pages/Home.jsx', import.meta.url), 'utf8');
 const faqComponent = readFileSync(new URL('../client/src/components/FAQ.jsx', import.meta.url), 'utf8');
 const answers = Object.fromEntries(FAQ_ITEMS);
@@ -39,14 +41,23 @@ test('every customer-facing FAQ question and answer has an Amharic translation',
     assert.ok(translations[question], `Missing Amharic FAQ question: ${question}`);
     assert.ok(translations[answer], `Missing Amharic FAQ answer: ${answer}`);
   }
-  for (const label of ['See all FAQs', 'Clear filters', 'Show more', 'Shop now', 'Size not confirmed', 'Package image coming soon', 'Package image not yet provided', 'Added to bag', 'Package added to bag', 'Abigail Hair Food hair-care collection']) assert.ok(translations[label], `Missing Amharic UI string: ${label}`);
+  for (const label of ['See all FAQs', 'Clear filters', 'Show more', 'Shop now', 'Size not confirmed', 'Package image coming soon', 'Package image not yet provided', 'Added to bag', 'Package added to bag', 'Abigail Hair Food hair-care collection', 'TikTok video coming soon', 'Watch on TikTok']) assert.ok(translations[label], `Missing Amharic UI string: ${label}`);
 });
 
-test('the How to Use product cards show their product-specific steps inline', () => {
+test('How to Use cards open full product-specific details', () => {
   assert.match(guidePage, /function getProductSteps\(item\)/);
-  assert.match(guidePage, /className="guide-quick-steps"/);
+  assert.match(guidePage, /className="detail-steps"/);
   assert.ok(guidePage.includes('<T>Application steps</T>'));
-  assert.match(guidePage, /getProductSteps\(item\)/);
+  assert.match(guidePage, /steps\.map/);
+  assert.match(guidePage, /guide-card-actions/);
+  assert.match(guidePage, /TikTokAction/);
+});
+
+test('FAQ routes redirect to the combined guide page', () => {
+  assert.match(appPage, /path="\/faq"/);
+  assert.match(appPage, /path="\/faq.html"/);
+  assert.match(faqPage, /pathname: '\/guide'/);
+  assert.match(faqPage, /guide-faq-title/);
 });
 
 test('home shows six FAQs with the first expanded and keeps the full list on guide page', () => {

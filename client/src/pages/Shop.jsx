@@ -153,6 +153,6 @@ export default function Shop() {
     </section>
 
     <section className="bundle-section section-wrap" id="packages" aria-labelledby="bundle-heading"><div className="section-heading"><div><p className="eyebrow"><T>HAIR-CARE SETS</T></p><h2 id="bundle-heading"><T>Shop packages</T></h2><p><T>Packages are shown without prices; ask the shop for today’s price.</T></p></div></div><PackageGrid/></section>
-    <section className="shop-help"><b><T>Need help choosing?</T></b><span><T>Call us, or read the simple guide for each product.</T></span><div><a href={PHONE_LINK}><T>Call 0993934070</T></a><Link to="/guide"><T>See how to use</T> ↗</Link><Link to="/faq"><T>Product FAQs</T> ↗</Link></div></section>
+    <section className="shop-help"><b><T>Need help choosing?</T></b><span><T>Call us, or read the simple guide for each product.</T></span><div><a href={PHONE_LINK}><T>Call 0993934070</T></a><Link to="/guide"><T>See how to use</T> ↗</Link><Link to="/guide#guide-faq-title"><T>Product FAQs</T> ↗</Link></div></section>
   </main>;
 }
