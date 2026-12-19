@@ -30,6 +30,8 @@ test('customer FAQs cover products, packages, directions, prices and ordering', 
   assert.match(answers['How do I prepare and use Hair Cleanser + Treatment?'], /2–3 tablespoons.*300 ml.*45–60 minutes/s);
   assert.match(answers['What is included in the Abigail Hair Food packages?'], /Anti-Dandruff Oil.*Build-Up is Cleanser only/s);
   assert.match(answers['Where can I find current prices?'], /currency unconfirmed.*1200 br.*1500 br/s);
+  assert.match(answers['What size is Moisturizer Cream?'], /Moisturizer Cream is 200 ml/);
+  assert.doesNotMatch(answers['What size is Moisturizer Cream?'], /200 g|not confirmed|conflict/);
 });
 
 test('every customer-facing FAQ question and answer has an Amharic translation', () => {
@@ -37,7 +39,7 @@ test('every customer-facing FAQ question and answer has an Amharic translation',
     assert.ok(translations[question], `Missing Amharic FAQ question: ${question}`);
     assert.ok(translations[answer], `Missing Amharic FAQ answer: ${answer}`);
   }
-  for (const label of ['See all FAQs', 'Clear filters', 'Show more', 'Size not confirmed', 'Package image coming soon', 'Package image not yet provided', 'Added to bag', 'Package added to bag', 'Abigail Hair Food hair-care collection']) assert.ok(translations[label], `Missing Amharic UI string: ${label}`);
+  for (const label of ['See all FAQs', 'Clear filters', 'Show more', 'Shop now', 'Size not confirmed', 'Package image coming soon', 'Package image not yet provided', 'Added to bag', 'Package added to bag', 'Abigail Hair Food hair-care collection']) assert.ok(translations[label], `Missing Amharic UI string: ${label}`);
 });
 
 test('the How to Use product cards show their product-specific steps inline', () => {

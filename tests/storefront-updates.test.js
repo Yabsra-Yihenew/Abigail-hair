@@ -28,10 +28,12 @@ test('home and package cards use the existing cart workflow and size badges repl
   assert.doesNotMatch(products, /package-tile/);
 });
 
-test('hero uses the uploaded hero asset and the requested light shop button', () => {
+test('hero and service strip use the uploaded hero asset and requested Shop now actions', () => {
   assert.match(home, /src=\{HOME_HERO_IMAGE\}/);
   assert.match(home, /button button-light hero-collection-button/);
-  assert.match(home, /<T>Browse the collection<\/T>/);
+  assert.match(home, /hero-collection-button[\s\S]*?<Icon name="arrow"\/><T>Shop now<\/T>/);
+  assert.match(home, /store-service-strip[\s\S]*?<Icon name="shop"\/><span><b><T>Shop now<\/T>/);
+  assert.doesNotMatch(home, /<T>Browse the collection<\/T>/);
   assert.match(home, /to="\/shop"/);
-  assert.ok(translations['Browse the collection']);
+  assert.ok(translations['Shop now']);
 });
