@@ -1,13 +1,22 @@
-# Product image drop folder
+# Product image assets
 
-Add product photos here when they are ready. The storefront will pick them up automatically using the product code as the filename (lowercase), with a `.jpg` extension:
+The storefront uses the exact filenames below. The filename manifest is
+`client/src/data/product-images.js`; product codes are not converted into
+lowercase `.jpg` filenames.
 
-- `ahf-kids-oil.jpg`
-- `ahf-hair-oil.jpg`
-- `ahf-oil.jpg`
-- `ahf-cleanser.jpg`
-- `ahf-mask.jpg`
-- `ahf-cream.jpg`
-- `ahf-anti-dandruff.jpg`
+| Product code | Bundled file |
+| --- | --- |
+| `AHF-KIDS-OIL` | `kids oil.PNG` |
+| `AHF-HAIR-OIL` | `hair oil.PNG` |
+| `AHF-OIL` | `treatment oil.PNG` |
+| `AHF-CLEANSER` | `hair cleanser and treatment.PNG` |
+| `AHF-MASK` | `Hair Mask.PNG` |
+| `AHF-CREAM` | `moisturizer cream.PNG` |
+| `AHF-ANTI-DANDRUFF` | `Anti-Dandruff.PNG` |
 
-Product and how-to-use cards currently show a styled empty photo box. Once a matching file is added to this folder and pushed, it replaces that box. Keep the image subject centered; square or landscape photos work best.
+The homepage hero uses `hero.PNG` from this same folder.
+
+There are no dedicated package images in this folder. Package cards therefore
+show one clean placeholder image slot per package; product photos are not
+reused as package collages. Add package artwork later without changing the
+product manifest.

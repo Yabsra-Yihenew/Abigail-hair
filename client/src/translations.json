@@ -1278,5 +1278,12 @@
   "Payment proof rejected. The customer can upload a corrected proof.": "የክፍያ ማስረጃው ውድቅ ተደርጓል። ደንበኛው የተስተካከለ ማስረጃ መላክ ይችላል።",
   "Order status updated.": "የትዕዛዙ ሁኔታ ተዘምኗል።",
   "Fictional proof reviews · changes stay in this browser.": "የምሳሌ ደረሰኞች ግምገማ · ለውጦቹ በዚህ አሳሽ ብቻ ይቀመጣሉ።",
-  "Ref": "ማጣቀሻ"
+  "Ref": "ማጣቀሻ",
+  "Show more": "ተጨማሪ አሳይ",
+  "Size not confirmed": "መጠን አልተረጋገጠም",
+  "Package image coming soon": "የጥቅል ምስል በቅርቡ ይጨመራል",
+  "Package image not yet provided": "የጥቅል ምስል ገና አልተሰጠም",
+  "Abigail Hair Food hair-care collection": "የAbigail Hair Food የፀጉር እንክብካቤ ስብስብ",
+  "Added to bag": "ወደ ቦርሳ ተጨምሯል",
+  "Package added to bag": "ጥቅሉ ወደ ቦርሳ ተጨምሯል"
 }
