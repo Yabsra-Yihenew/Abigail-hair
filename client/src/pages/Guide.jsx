@@ -6,7 +6,7 @@ import { Art } from '../components/Products';
 import { FAQ, Question } from '../components/FAQ';
 import { Icon } from '../components/Icons';
 import { FAQ_ITEMS } from '../data/faq';
-import { safeWeb, youtube } from '../lib/utils';
+import { tiktokUrls, youtube } from '../lib/utils';
 
 function getProductSteps(item) {
   return item.guideSteps?.length
@@ -14,16 +14,11 @@ function getProductSteps(item) {
     : String(item.instructions || '').split(/\r?\n|\\n+/).map(value => value.trim()).filter(Boolean);
 }
 
-function tiktokUrl(product) {
-  const url = safeWeb(product.tiktokUrl || product.guideSource);
-  return /^https:\/\/(www\.)?tiktok\.com\//i.test(url) ? url : '';
-}
-
-function TikTokAction({ product, url = tiktokUrl(product), className = '' }) {
+function TikTokAction({ product, url = tiktokUrls(product)[0] || '', className = '', videoNumber = 0 }) {
   const { t } = useLanguage();
-  const content = <><Icon name="tiktok"/><T>TikTok</T>{url && <span aria-hidden="true">↗</span>}</>;
+  const content = <><Icon name="tiktok"/><T>TikTok</T>{videoNumber > 0 && <span aria-hidden="true"> {videoNumber}</span>}{url && <span aria-hidden="true">↗</span>}</>;
   if (!url) return <button className={`button button-light guide-tiktok ${className}`} type="button" disabled title={t('TikTok video coming soon')} aria-label={t('TikTok video coming soon')}>{content}</button>;
-  return <a className={`button button-light guide-tiktok ${className}`} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${t('Watch on TikTok')}: ${t(product.name)}`}>{content}</a>;
+  return <a className={`button button-light guide-tiktok ${className}`} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${t('Watch on TikTok')}: ${t(product.name)}${videoNumber ? ` ${videoNumber}` : ''}`}>{content}</a>;
 }
 
 function GuideCard({ item, onViewMore }) {
@@ -49,7 +44,7 @@ export default function Guide() {
   const dialog = useRef(null), close = useRef(null);
   const code = params.get('code') || '';
   const product = products.find(item => item.code.toUpperCase() === code.toUpperCase());
-  const productTiktok = product ? tiktokUrl(product) : '';
+  const productTiktoks = product ? tiktokUrls(product) : [];
 
   useEffect(() => {
     if (code && !loading) {
@@ -110,10 +105,11 @@ export default function Guide() {
             <aside className="guide-detail-note"><b><T>Important:</T></b> <T>{product.guideNote || product.verifiedNotes || 'Complete product-specific directions have not been confirmed. Follow the directions on the package or ask the shop.'}</T> <T>This page does not replace the directions on your product packaging.</T></aside>
             <div className="guide-detail-actions">
               <a className="button button-dark" href={yt.url} target="_blank" rel="noopener noreferrer"><T>{yt.label}</T> ↗</a>
-              <TikTokAction product={product} url={productTiktok} className="guide-modal-tiktok"/>
+              <TikTokAction product={product} url={productTiktoks[0] || ''} videoNumber={productTiktoks.length > 1 ? 1 : 0} className="guide-modal-tiktok"/>
+              {productTiktoks.slice(1).map((url, index) => <TikTokAction key={url} product={product} url={url} videoNumber={index + 2} className="guide-modal-tiktok"/>)}
               <Link className="text-link" to="/contact"><T>Ask the shop a question</T></Link>
             </div>
-            {productTiktok && <a className="guide-source" href={productTiktok} target="_blank" rel="noopener noreferrer"><T>Source: Abigail Hair Food on TikTok</T> ↗</a>}
+            {productTiktoks[0] && <a className="guide-source" href={productTiktoks[0]} target="_blank" rel="noopener noreferrer"><T>Source: Abigail Hair Food on TikTok</T> ↗</a>}
           </div>
         </article> : code && !loading ? <article className="guide-detail-layout">
           <div className="guide-detail-copy">

@@ -20,7 +20,7 @@ const publicProduct = p => {
   const { minimumStock, stockUnit, stock, ...product } = p;
   return { ...product, available: stock == null ? null : Number(stock) > 0 };
 };
-const guide = p => ({ itemId: p.id, productId: p.id, id: p.id, code: p.code, name: p.name, category: p.category, description: p.shortDescription || p.description || '', shortDescription: p.shortDescription || p.description || '', guideTitle: p.guideTitle || 'How to use', instructions: p.instructions || '', guideSteps: Array.isArray(p.guideSteps) ? p.guideSteps : [], guideNote: p.guideNote || '', youtubeUrl: p.youtubeUrl || '', guideSource: p.guideSource || '', verifiedNotes: p.verifiedNotes || '', imageUrl: p.imageUrl || '' });
+const guide = p => ({ itemId: p.id, productId: p.id, id: p.id, code: p.code, name: p.name, category: p.category, description: p.shortDescription || p.description || '', shortDescription: p.shortDescription || p.description || '', guideTitle: p.guideTitle || 'How to use', instructions: p.instructions || '', guideSteps: Array.isArray(p.guideSteps) ? p.guideSteps : [], guideNote: p.guideNote || '', youtubeUrl: p.youtubeUrl || '', guideSource: p.guideSource || '', guideSources: Array.isArray(p.guideSources) ? p.guideSources : [], verifiedNotes: p.verifiedNotes || '', imageUrl: p.imageUrl || '' });
 const proofUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_PAYMENT_PROOF_BYTES, files: 1, fields: 2, parts: 3, fieldNameSize: 80, fieldSize: 64 },

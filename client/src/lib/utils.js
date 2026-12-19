@@ -16,6 +16,23 @@ export const safeWeb = value => {
   try { const url = new URL(String(value || '')); return url.protocol === 'https:' && !url.username && !url.password ? url.href : ''; } catch { return ''; }
 };
 
+export function tiktokUrls(product = {}) {
+  const candidates = [
+    ...(Array.isArray(product.guideSources) ? product.guideSources : []),
+    product.tiktokUrl,
+    product.guideSource
+  ];
+  const urls = candidates.map(value => {
+    const url = safeWeb(value);
+    if (!url) return '';
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      return ['tiktok.com', 'www.tiktok.com', 'vt.tiktok.com'].includes(host) ? url : '';
+    } catch { return ''; }
+  }).filter(Boolean);
+  return [...new Set(urls)];
+}
+
 export function telegramDraft(text) { return `${BRAND_TELEGRAM}?text=${encodeURIComponent(text)}`; }
 export function openDraft(text) { const url = telegramDraft(text); window.open(url, '_blank', 'noopener,noreferrer'); return url; }
 export function money(value) { return new Intl.NumberFormat('en-ET', { style: 'currency', currency: 'ETB', maximumFractionDigits: 2 }).format(Number(value)); }

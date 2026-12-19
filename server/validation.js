@@ -13,6 +13,14 @@ const nullable = (value, { integer = false, max = Infinity } = {}) => {
 };
 const boolean = (value, fallback = true) => typeof value === 'boolean' ? value : fallback;
 const list = value => Array.isArray(value) ? value.filter(x => typeof x === 'string').map(x => text(x, 500)).filter(Boolean).slice(0, 100) : [];
+const sourceList = value => {
+  if (!Array.isArray(value)) throw new ApiError(400, 'invalid_source', 'Use HTTPS source links.');
+  return value.slice(0, 100).map(item => {
+    const url = safeWeb(item);
+    if (!url) throw new ApiError(400, 'invalid_source', 'Use HTTPS source links.');
+    return url;
+  });
+};
 
 export function safeImage(value) {
   const raw = text(value, 500);
@@ -41,6 +49,7 @@ export function validateProduct(value = {}, existing = {}) {
   const imageUrl = value.imageUrl === undefined ? (existing.imageUrl || '') : safeImage(value.imageUrl);
   if (value.imageUrl && !imageUrl) throw new ApiError(400, 'invalid_image', 'Use an HTTPS image link or a local assets/ path.');
   const guideSource = value.guideSource === undefined ? (existing.guideSource || '') : safeWeb(value.guideSource);
+  const guideSources = value.guideSources === undefined ? (Array.isArray(existing.guideSources) ? existing.guideSources : []) : sourceList(value.guideSources);
   const youtubeUrl = value.youtubeUrl === undefined ? (existing.youtubeUrl || '') : safeWeb(value.youtubeUrl);
   if (value.guideSource && !guideSource) throw new ApiError(400, 'invalid_source', 'Use an HTTPS source link.');
   if (value.youtubeUrl && (!youtubeUrl || !/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(youtubeUrl))) throw new ApiError(400, 'invalid_video', 'Enter a valid YouTube link or leave it blank.');
@@ -56,7 +65,7 @@ export function validateProduct(value = {}, existing = {}) {
     guide: value.guide === undefined ? (existing.guide || `guide.html?code=${code}`) : text(value.guide, 150),
     guideTitle: value.guideTitle === undefined ? (existing.guideTitle || 'How to use') : text(value.guideTitle, 120),
     guideSteps: value.guideSteps === undefined ? (existing.guideSteps || []) : list(value.guideSteps), guideNote: value.guideNote === undefined ? (existing.guideNote || '') : text(value.guideNote, 1000),
-    instructions, youtubeUrl, guideSource, verifiedNotes: value.verifiedNotes === undefined ? (existing.verifiedNotes || '') : text(value.verifiedNotes, 1500),
+    instructions, youtubeUrl, guideSource, guideSources, verifiedNotes: value.verifiedNotes === undefined ? (existing.verifiedNotes || '') : text(value.verifiedNotes, 1500),
     enabled: boolean(value.enabled, existing.enabled !== false), stock: value.stock === undefined ? (existing.stock ?? null) : nullable(value.stock, { integer: true }),
     minimumStock: value.minimumStock === undefined ? (existing.minimumStock ?? null) : nullable(value.minimumStock, { integer: true }),
     stockUnit: value.stockUnit === undefined ? (existing.stockUnit || 'units') : text(value.stockUnit, 40) || 'units'

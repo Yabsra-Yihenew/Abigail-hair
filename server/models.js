@@ -7,7 +7,7 @@ const packageItem = new mongoose.Schema({ code: { type: String, required: true }
 const productSchema = new mongoose.Schema({
   ...base, code: { type: String, required: true, unique: true, uppercase: true }, name: { type: String, required: true }, category: { type: String, required: true },
   description: String, shortDescription: String, image: String, imageUrl: String, priceETB: { type: Number, default: null }, priceLabel: String, size: String,
-  guide: String, guideTitle: String, guideSteps: [String], guideNote: String, instructions: String, youtubeUrl: String, guideSource: String, verifiedNotes: String,
+  guide: String, guideTitle: String, guideSteps: [String], guideNote: String, instructions: String, youtubeUrl: String, guideSource: String, guideSources: [String], verifiedNotes: String,
   enabled: { type: Boolean, default: true }, stock: { type: Number, default: null }, minimumStock: { type: Number, default: null }, stockUnit: { type: String, default: 'units' }
 }, options);
 
