@@ -74,8 +74,8 @@ async function migrateCatalogV3(store, data) {
   await store.put('meta', { id: 'catalog-v3', value: true });
 }
 
-async function migrateCatalogV4(store, data) {
-  if (await store.get('meta', 'catalog-v4')) return;
+async function migrateCatalogSources(store, data, marker) {
+  if (await store.get('meta', marker)) return;
   for (const product of data.products) {
     const existing = await store.get('products', product.id);
     if (!existing) {
@@ -85,7 +85,7 @@ async function migrateCatalogV4(store, data) {
     if (!Array.isArray(product.guideSources)) continue;
     await store.put('products', { ...existing, guideSource: product.guideSource || '', guideSources: product.guideSources });
   }
-  await store.put('meta', { id: 'catalog-v4', value: true });
+  await store.put('meta', { id: marker, value: true });
 }
 
 export async function seedCatalog(store, { force = false, samples = false } = {}) {
@@ -98,7 +98,8 @@ export async function seedCatalog(store, { force = false, samples = false } = {}
   }
   await migrateCatalogV2(store, data);
   await migrateCatalogV3(store, data);
-  await migrateCatalogV4(store, data);
+  await migrateCatalogSources(store, data, 'catalog-v4');
+  await migrateCatalogSources(store, data, 'catalog-v5');
   if (samples && !(await store.get('meta', 'sample-materials-v1'))) {
     for (const material of await read('sample-materials.json')) await store.insertIfMissing('materials', material);
     await store.put('meta', { id: 'sample-materials-v1', value: true });
