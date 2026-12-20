@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { authenticate, publicUser, requireOwner, requireStaff } from './auth.js';
 import { notifyPaymentProof, testTelegramBot } from './notifications.js';
+import { applyTelegramBotSettings, CUSTOMER_BOT_COMMANDS, getTelegramBotSettings, handleTelegramWebhook, telegramWebhookSecret, telegramWebhookUrl, TELEGRAM_BOT_SETTINGS_ID, validateTelegramBotSettings } from './telegram.js';
 import { adminOrder, hashOrderToken, hasOrderToken, MAX_PAYMENT_PROOF_BYTES, newOrderToken, parsePositiveAmount, paymentProofType, validatePaymentMethod, publicOrder, snapshotOrderItems, validateOrderRequest, validatePaymentProof } from './orders.js';
 import { ApiError, validateChannelPost, validateGuide, validateMaterial, validatePackage, validateProduct, validateStaffAccount, validateStaffProfile } from './validation.js';
 
@@ -29,7 +30,7 @@ const proofUpload = multer({
 const own = (object, key) => Object.prototype.hasOwnProperty.call(object || {}, key);
 const timestamp = () => new Date().toISOString();
 
-export function createApp({ store, config, sessionStore, notifyAdmin, telegramTester = testTelegramBot } = {}) {
+export function createApp({ store, config, sessionStore, notifyAdmin, telegramTester = testTelegramBot, telegramSettingsApplier = applyTelegramBotSettings, telegramWebhookHandler = handleTelegramWebhook } = {}) {
   const app = express();
   if (config.trustProxy) app.set('trust proxy', config.trustProxy);
   app.disable('x-powered-by');
@@ -64,7 +65,23 @@ export function createApp({ store, config, sessionStore, notifyAdmin, telegramTe
   const orderCreateLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_orders', message: 'Too many order requests. Try again later.' }) });
   const paymentUploadLimit = rateLimit({ windowMs: 60 * 60 * 1000, limit: 6, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_payment_uploads', message: 'Too many payment uploads. Try again later.' }) });
   const telegramTestLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 3, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_telegram_tests', message: 'Too many Telegram checks. Try again later.' }) });
+  const telegramApplyLimit = rateLimit({ windowMs: 15 * 60 * 1000, limit: 3, standardHeaders: 'draft-7', legacyHeaders: false, skip: () => config.test, handler: (_req, res) => res.status(429).json({ error: 'too_many_telegram_applies', message: 'Too many Telegram updates. Try again later.' }) });
   const sendPaymentNotice = notifyAdmin || ((order, payment) => notifyPaymentProof(config, { order, payment }));
+  const telegramSettingsResponse = (settings, extra = {}) => ({
+    settings,
+    commands: CUSTOMER_BOT_COMMANDS,
+    botTokenConfigured: Boolean(config.telegramBotToken),
+    adminChatConfigured: Boolean(config.telegramAdminChatId),
+    notificationsConfigured: Boolean(config.telegramBotToken && config.telegramAdminChatId),
+    telegramConfigured: Boolean(config.telegramBotToken),
+    webhookReady: Boolean(config.telegramBotToken && telegramWebhookUrl(config) && telegramWebhookSecret(config)),
+    ...extra
+  });
+  const applySavedSettings = async settings => {
+    if (!config.telegramBotToken) return { applied: false, reason: 'not_configured' };
+    try { return await telegramSettingsApplier(config, settings); }
+    catch { return { applied: false, error: 'Telegram could not be updated. Your settings are saved; use Apply to retry.' }; }
+  };
   const orderPayments = orderId => store.listBy('payments', 'orderId', orderId);
   const requireCustomerOrder = asyncRoute(async (req, _res, next) => {
     const order = await store.get('orders', req.params.id);
@@ -232,6 +249,40 @@ export function createApp({ store, config, sessionStore, notifyAdmin, telegramTe
     if (!(await store.remove('packages', req.params.id))) throw new ApiError(404, 'package_not_found', 'Package not found.');
     res.json({ ok: true });
   }));
+
+  router.post('/telegram/webhook', asyncRoute(async (req, res) => {
+    const expectedSecret = telegramWebhookSecret(config);
+    if (!expectedSecret || !config.telegramBotToken) throw new ApiError(503, 'telegram_webhook_not_configured', 'Configure the Telegram bot and webhook secret before receiving customer messages.');
+    const providedSecret = String(req.get('x-telegram-bot-api-secret-token') || '');
+    const expected = Buffer.from(expectedSecret);
+    const provided = Buffer.from(providedSecret);
+    if (provided.length !== expected.length || !crypto.timingSafeEqual(provided, expected)) throw new ApiError(401, 'invalid_webhook_secret', 'The Telegram webhook secret is invalid.');
+    await telegramWebhookHandler({ config, store, update: req.body });
+    res.json({ ok: true });
+  }));
+
+  router.get('/staff/telegram/settings', owner, asyncRoute(async (_req, res) => {
+    res.json(telegramSettingsResponse(await getTelegramBotSettings(store)));
+  }));
+  router.put('/staff/telegram/settings', owner, asyncRoute(async (req, res) => {
+    const input = req.body?.settings && typeof req.body.settings === 'object' && !Array.isArray(req.body.settings) ? req.body.settings : req.body;
+    const settings = validateTelegramBotSettings(input, await getTelegramBotSettings(store));
+    const saved = await store.put('meta', { id: TELEGRAM_BOT_SETTINGS_ID, value: { ...settings, updatedAt: timestamp(), updatedBy: req.staff.name || req.staff.username } });
+    const application = await applySavedSettings(saved.value);
+    res.json(telegramSettingsResponse(saved.value, { applied: application?.applied === true, application }));
+  }));
+  router.post('/staff/telegram/apply', owner, telegramApplyLimit, asyncRoute(async (_req, res) => {
+    if (!config.telegramBotToken) throw new ApiError(503, 'telegram_not_configured', 'Set TELEGRAM_BOT_TOKEN on the API server before applying bot settings.');
+    const settings = await getTelegramBotSettings(store);
+    try {
+      const application = await telegramSettingsApplier(config, settings);
+      if (!application?.applied) throw new Error('Telegram did not confirm the update.');
+      res.json(telegramSettingsResponse(settings, { ok: true, applied: true, application }));
+    } catch {
+      throw new ApiError(502, 'telegram_apply_failed', 'Telegram did not accept the saved settings. Check the bot connection and try again.');
+    }
+  }));
+  router.get('/staff/telegram/commands', owner, (_req, res) => res.json({ items: CUSTOMER_BOT_COMMANDS }));
 
   router.get('/staff/telegram/status', owner, (_req, res) => {
     const botTokenConfigured = Boolean(config.telegramBotToken);

@@ -62,7 +62,7 @@ export default function AdminChannelPosts({ onAuthExpired }) {
 
   return <section className="admin-content-section admin-posts-section">
     <div className="admin-section-heading"><div><p className="admin-eyebrow"><T>MARKETING · TELEGRAM CHANNEL PREPARATION</T></p><h2><T>Channel post drafts</T></h2><p><T>Prepare product updates and announcements, then copy the text into your Telegram channel yourself.</T></p></div><div className="admin-section-heading-actions"><button className="admin-secondary-button" type="button" onClick={load} disabled={loading}><T>Refresh</T></button><button className="admin-primary-button" type="button" onClick={() => { setForm(newDraft()); setError(''); setNotice(''); }}><T>New post draft</T></button></div></div>
-    <div className="admin-draft-warning"><span aria-hidden="true">✎</span><p><strong><T>Drafts only — nothing is sent or published.</T></strong><br/><T>These drafts are stored in the shop database. The configured bot currently sends private payment alerts only; no channel credentials or publish action are connected.</T></p></div>
+    <div className="admin-draft-warning"><span aria-hidden="true">✎</span><p><strong><T>Drafts only — nothing is sent or published.</T></strong><br/><T>These drafts are stored in the shop database. The configured bot sends payment alerts and customer replies; no channel credentials or publish action are connected.</T></p></div>
     <p className={`admin-inline-notice${error ? ' is-error' : notice ? ' is-success' : ''}`} role="status" aria-live="polite">{error || (notice && <T>{notice}</T>)}</p>
     {form && <form className="staff-card form-grid admin-form-card" onSubmit={save}>
       <h3><T>{form.isNew ? 'New post draft' : 'Edit post draft'}</T></h3>

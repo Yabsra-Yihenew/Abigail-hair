@@ -1,6 +1,9 @@
+import { DEFAULT_TELEGRAM_BOT_SETTINGS } from '../../../shared/telegramBot.js';
+
 export const ADMIN_DEMO_STORAGE_KEY = 'ahf_admin_demo_v2';
 
 const DEFAULT_DATA = {
+  telegramBot: { ...DEFAULT_TELEGRAM_BOT_SETTINGS },
   products: [
     { id: 'demo-product-kids-oil', name: 'Kids Hair Oil', code: 'DEMO-KIDS-OIL', category: 'Oils', priceETB: null, priceLabel: '1500 · currency unconfirmed', stock: 18, minimumStock: 5, stockUnit: 'bottles', enabled: true },
     { id: 'demo-product-treatment-oil', name: 'Treatment Oil', code: 'DEMO-TREATMENT-OIL', category: 'Treatments', priceETB: 1200, priceLabel: '', stock: 4, minimumStock: 6, stockUnit: 'bottles', enabled: true },
@@ -35,16 +38,22 @@ function resolveStorage(storage) {
 export function createAdminDemoData() { return clone(DEFAULT_DATA); }
 
 function migrateDemoData(data) {
+  const withBotSettings = {
+    ...data,
+    telegramBot: data.telegramBot && typeof data.telegramBot === 'object' && !Array.isArray(data.telegramBot)
+      ? { ...DEFAULT_TELEGRAM_BOT_SETTINGS, ...data.telegramBot }
+      : { ...DEFAULT_TELEGRAM_BOT_SETTINGS }
+  };
   const verifiedExample = DEFAULT_DATA.payments.find(payment => payment.id === 'DEMO-PAY-1044');
-  const payments = data.payments.map(payment => ['DEMO-PAY-1042', 'DEMO-PAY-1043'].includes(payment.id) && !payment.referenceNumber
+  const payments = withBotSettings.payments.map(payment => ['DEMO-PAY-1042', 'DEMO-PAY-1043'].includes(payment.id) && !payment.referenceNumber
     ? { ...payment, referenceNumber: payment.orderId }
     : payment);
-  if (data.orders.some(order => order.id === verifiedExample.orderId) && !payments.some(payment => payment.id === verifiedExample.id)) {
+  if (withBotSettings.orders.some(order => order.id === verifiedExample.orderId) && !payments.some(payment => payment.id === verifiedExample.id)) {
     payments.push(clone(verifiedExample));
   }
-  return payments.some((payment, index) => payment !== data.payments[index]) || payments.length !== data.payments.length
-    ? { ...data, payments }
-    : data;
+  return payments.some((payment, index) => payment !== withBotSettings.payments[index]) || payments.length !== withBotSettings.payments.length
+    ? { ...withBotSettings, payments }
+    : withBotSettings;
 }
 
 export function readAdminDemoData(storage) {

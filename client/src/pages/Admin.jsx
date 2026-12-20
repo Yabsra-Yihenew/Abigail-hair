@@ -165,7 +165,7 @@ export default function Admin() {
     catch (err) { setError(err.message); }
   };
   const monitored = [...inventory, ...materials], needs = monitored.filter(item => ['out', 'low'].includes(stockState(item).kind)), unknown = monitored.filter(item => stockState(item).kind === 'unknown');
-  const sectionTitles = { dashboard: 'Dashboard', orders: 'Orders', payments: 'Payment verification', inventory: 'Products & stock', guides: 'How-to information', packages: 'Packages', 'channel-posts': 'Channel post drafts', telegram: 'Telegram bot', staff: 'Staff management', profile: 'Profile' };
+  const sectionTitles = { dashboard: 'Dashboard', orders: 'Orders', payments: 'Payment verification', inventory: 'Products & stock', guides: 'How-to information', packages: 'Packages', 'channel-posts': 'Channel post drafts', telegram: 'Telegram bot management', staff: 'Staff management', profile: 'Profile' };
   const title = sectionTitles[section] || sectionTitles.dashboard;
   const formFields = form?.type === 'product' ? productFields : form?.type === 'material' ? materialFields : form?.type === 'guide' ? guideFields : packageFields;
   const navGroups = [
@@ -174,7 +174,7 @@ export default function Admin() {
     { title: 'Sales', items: [['orders', 'Orders', '▤'], ['payments', 'Payments', '◉']] },
     ...(me?.role === 'owner' ? [
       { title: 'Marketing', items: [['channel-posts', 'Channel post drafts', '✎']] },
-      { title: 'System', items: [['telegram', 'Telegram bot', '➤'], ['staff', 'Staff management', '♙'], ['profile', 'Profile', '◉']] }
+      { title: 'System', items: [['telegram', 'Telegram bot management', '➤'], ['staff', 'Staff management', '♙'], ['profile', 'Profile', '◉']] }
     ] : [{ title: 'Account', items: [['profile', 'Profile', '◉']] }])
   ];
 
