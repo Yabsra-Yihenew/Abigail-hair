@@ -1,9 +1,9 @@
-/* Compact, equal How to Use cards and a bounded details image. */
+/* How to Use cards use the same visual proportions as Shop product cards. */
 .guide-page .guide-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(330px, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: auto;
   align-items: stretch;
-  gap: 18px;
+  gap: 20px;
 }
 .guide-page .guide-card {
   display: flex;
@@ -12,15 +12,19 @@
   min-width: 0;
   padding: 0;
   overflow: hidden;
+  border: 1px solid #e0e4da;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 16px rgba(36, 55, 46, .05);
 }
 .guide-page .guide-photo,
 .guide-page .guide-photo img,
 .guide-page .photo-placeholder {
   width: 100%;
-  height: 160px;
-  min-height: 160px;
-  max-height: 160px;
-  flex-basis: 160px;
+  height: 230px;
+  min-height: 230px;
+  max-height: 230px;
+  flex-basis: 230px;
 }
 .guide-page .guide-photo img {
   object-fit: contain;
@@ -30,22 +34,23 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 18px;
+  padding: 16px;
 }
 .guide-page .guide-card-copy h2 {
   min-height: 2.6em;
   margin: 5px 0 8px;
-  font-size: 20px;
+  font-weight: 700;
+  font-size: 18px;
   line-height: 1.3;
 }
 .guide-page .guide-card-description {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
-  min-height: 3.1em;
-  margin: 0 0 14px;
-  font-size: 14px;
+  min-height: 4.65em;
+  margin: 0 0 12px;
+  font-size: 13px;
   line-height: 1.55;
 }
 .guide-page .guide-card-actions {
@@ -59,9 +64,9 @@
 .guide-page .guide-card-actions .button {
   width: 100%;
   min-height: 44px;
-  padding: 10px 12px;
+  padding: 9px 12px;
   justify-content: center;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.35;
 }
 .guide-page .guide-card-actions .guide-tiktok svg,
@@ -69,6 +74,10 @@
   width: 18px;
   height: 18px;
   flex: 0 0 auto;
+}
+.guide-modal .guide-detail-actions .guide-tiktok svg {
+  color: #2e7d32;
+  fill: currentColor;
 }
 .guide-page .guide-card-actions .button:disabled,
 .guide-modal .guide-detail-actions .button:disabled {
@@ -132,28 +141,33 @@
   font-size: 13px;
 }
 
+@media (max-width: 1100px) {
+  .guide-page .guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .guide-page .guide-grid {
-    grid-template-columns: 1fr;
-    grid-auto-rows: minmax(300px, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
   .guide-page .guide-photo,
   .guide-page .guide-photo img,
   .guide-page .photo-placeholder {
-    height: 140px;
-    min-height: 140px;
-    max-height: 140px;
-    flex-basis: 140px;
+    height: 200px;
+    min-height: 200px;
+    max-height: 200px;
+    flex-basis: 200px;
   }
   .guide-page .guide-card-copy {
-    padding: 14px;
+    padding: 13px;
   }
   .guide-page .guide-card-copy h2 {
-    font-size: 19px;
+    font-size: 16px;
   }
   .guide-page .guide-card-description {
-    font-size: 13px;
+    font-size: 12px;
   }
   .guide-modal {
     width: calc(100vw - 16px);
@@ -185,6 +199,26 @@
   .guide-modal .guide-detail-actions .button {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (max-width: 700px) {
+  .guide-page .guide-grid {
+    grid-template-columns: 1fr;
+  }
+  .guide-page .guide-photo,
+  .guide-page .guide-photo img,
+  .guide-page .photo-placeholder {
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+    flex-basis: 230px;
+  }
+  .guide-page .guide-card-copy h2 {
+    font-size: 19px;
+  }
+  .guide-page .guide-card-description {
+    font-size: 13px;
   }
 }
 

@@ -6,7 +6,7 @@ import { Art } from '../components/Products';
 import { FAQ, Question } from '../components/FAQ';
 import { Icon } from '../components/Icons';
 import { FAQ_ITEMS } from '../data/faq';
-import { tiktokUrls, youtube } from '../lib/utils';
+import { tiktokUrls } from '../lib/utils';
 
 function getProductSteps(item) {
   return item.guideSteps?.length
@@ -65,7 +65,6 @@ export default function Guide() {
   };
   const shown = products.filter(item => `${item.name} ${item.code} ${item.category || ''}`.toLowerCase().includes(query.trim().toLowerCase()));
   const steps = product ? getProductSteps(product) : [];
-  const yt = product ? youtube(product) : null;
 
   return <>
     <main className="guide-page">
@@ -104,7 +103,6 @@ export default function Guide() {
             {steps.length ? <ol className="detail-steps">{steps.map((step, index) => <li key={index}><T>{step}</T></li>)}</ol> : <p><T>Specific steps are not confirmed yet. Follow the package directions.</T></p>}
             <aside className="guide-detail-note"><b><T>Important:</T></b> <T>{product.guideNote || product.verifiedNotes || 'Complete product-specific directions have not been confirmed. Follow the directions on the package or ask the shop.'}</T> <T>This page does not replace the directions on your product packaging.</T></aside>
             <div className="guide-detail-actions">
-              <a className="button button-dark" href={yt.url} target="_blank" rel="noopener noreferrer"><T>{yt.label}</T> ↗</a>
               <TikTokAction product={product} url={productTiktoks[0] || ''} videoNumber={productTiktoks.length > 1 ? 1 : 0} className="guide-modal-tiktok"/>
               {productTiktoks.slice(1).map((url, index) => <TikTokAction key={url} product={product} url={url} videoNumber={index + 2} className="guide-modal-tiktok"/>)}
               <Link className="text-link" to="/contact"><T>Ask the shop a question</T></Link>
