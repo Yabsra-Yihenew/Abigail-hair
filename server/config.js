@@ -23,6 +23,7 @@ export function getConfig(env = process.env) {
     clientOrigin: env.CLIENT_ORIGIN || '',
     telegramBotToken: String(env.TELEGRAM_BOT_TOKEN || '').trim(),
     telegramAdminChatId: String(env.TELEGRAM_ADMIN_CHAT_ID || '').trim(),
+    telegramWebhookSecret: String(env.TELEGRAM_WEBHOOK_SECRET || '').trim(),
     publicAppUrl: String(env.PUBLIC_APP_URL || '').trim(),
     test: env.NODE_ENV === 'test'
   };

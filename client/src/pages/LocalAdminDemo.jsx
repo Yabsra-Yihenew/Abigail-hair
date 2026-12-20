@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { createAdminDemoData, readAdminDemoData, resetAdminDemoData, writeAdminDemoData } from '../lib/adminDemoStore';
 import AdminPayments from './AdminPayments';
 import { T, useLanguage } from '../context/LanguageContext';
 
+const AdminTelegram = lazy(() => import('./AdminTelegram'));
 const orderNext = { 'Paid · sample only': 'Preparing', Preparing: 'Ready', Ready: 'Completed' };
-const navItems = [['dashboard', 'Dashboard', '▦'], ['products', 'Products', '◇'], ['sales', 'Sales', '↗'], ['stock', 'Stock', '△'], ['payments', 'Payments', '▣']];
+const navItems = [['dashboard', 'Dashboard', '▦'], ['products', 'Products', '◇'], ['sales', 'Sales', '↗'], ['stock', 'Stock', '△'], ['payments', 'Payments', '▣'], ['telegram', 'Telegram bot', '➤']];
 const numberOrNull = value => value === '' || value === null || value === undefined ? null : Number(value);
 const newId = type => `demo-${type}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
@@ -136,10 +137,11 @@ export default function LocalAdminDemo({ onExit }) {
   };
 
   const reset = () => {
-    if (!window.confirm(t('Reset the sample data saved in this browser?'))) return;
+    if (!window.confirm(t('Reset the sample data saved in this browser?'))) return false;
     setData(resetAdminDemoData());
     setForm(null);
     setNotice('Sample data restored.');
+    return true;
   };
 
   const exit = () => onExit?.();
@@ -187,12 +189,13 @@ export default function LocalAdminDemo({ onExit }) {
     if (section === 'stock') return <><div className="local-demo-section-heading"><div><h2><T>Stock</T></h2><p><T>Product and sample-material counts for this browser.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('material')}><T>Add material</T></button></div><section className="local-demo-panel local-stock-panel"><h3><T>Materials inventory</T></h3>{renderMaterialsTable()}</section><section className="local-demo-panel local-stock-panel"><h3><T>Products at a glance</T></h3>{renderProductTable()}</section></>;
     if (section === 'sales') return <><div className="local-demo-section-heading"><div><h2><T>Sales</T></h2><p><T>Sample order activity · no real sales are recorded.</T></p></div><span className="demo-summary-pill">{openOrders} <T>open sample orders</T></span></div>{renderSales()}</>;
     if (section === 'payments') return renderPayments();
+    if (section === 'telegram') return <Suspense fallback={<div className="loading-state"><T>Loading Telegram bot controls…</T></div>}><AdminTelegram demo demoSettings={data.telegramBot} onDemoSave={telegramBot => setData(current => ({ ...current, telegramBot }))} onResetDemo={reset} onNavigate={key => setSection(key)}/></Suspense>;
     return null;
   };
 
-  const activeLabel = section === 'payments' ? 'SALES' : navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
-  const pageTitle = section === 'payments' ? 'Payment verification' : 'Welcome back!';
-  const pageSubtitle = section === 'payments' ? 'Fictional proof reviews · changes stay in this browser.' : 'Sample staff · Abigail Hair Food';
+  const activeLabel = section === 'payments' ? 'SALES' : section === 'telegram' ? 'CUSTOMER BOT' : navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
+  const pageTitle = section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Telegram bot management' : 'Welcome back!';
+  const pageSubtitle = section === 'payments' ? 'Fictional proof reviews · changes stay in this browser.' : section === 'telegram' ? 'Demo customer-bot controls · changes stay in this browser.' : 'Sample staff · Abigail Hair Food';
   return <main className="local-admin-layout">
     <aside className="local-demo-sidebar">
       <div className="local-demo-brand"><span className="local-demo-logo" aria-hidden="true">A</span><span><strong>Abigail Hair Food</strong><small><T>Sample portal</T></small></span></div>

@@ -58,3 +58,15 @@ test('invalid or unavailable browser storage falls back without throwing', () =>
   assert.equal(readAdminDemoData(blocked).orders.length, 3);
   assert.equal(writeAdminDemoData(createAdminDemoData(), blocked), false);
 });
+
+test('reset restores Telegram demo settings together with the sample shop data', () => {
+  const storage = memoryStorage();
+  const edited = createAdminDemoData();
+  edited.telegramBot.shopName = 'Changed demo shop';
+  edited.telegramBot.telebirrNumber = '+251900000000';
+  writeAdminDemoData(edited, storage);
+  const reset = resetAdminDemoData(storage);
+  assert.equal(reset.telegramBot.shopName, 'Abigail Hair Food');
+  assert.equal(reset.telegramBot.telebirrNumber, '');
+  assert.equal(readAdminDemoData(storage).telegramBot.shopName, 'Abigail Hair Food');
+});
