@@ -235,12 +235,12 @@ export default function AdminPayments({ orders, pendingPaymentProofs, onReviewPa
             <tbody>{verified.length ? verified.slice(0, 12).map(({ order, payment }) => {
               const customerName = order.customer?.name || t('Customer');
               return <tr key={payment.id}>
-                <td><button className="admin-verified-order-link" type="button" onClick={() => setSelectedPaymentId(payment.id)}>#{shortId(order)}</button><small>{ageLabel(payment.createdAt, t)}</small></td>
-                <td><div className="admin-verified-customer"><span className="admin-payment-customer-avatar" aria-hidden="true">{initials(customerName)}</span><span><strong>{customerName}</strong><small>{order.customer?.phone || '—'}</small></span></div></td>
-                <td><strong>{money(payment.amountETB ?? order.totalETB, language)}</strong></td>
-                <td><span className={`payment-method-chip method-${payment.paymentMethod || 'unknown'}`}><T>{methodName(payment.paymentMethod)}</T></span></td>
-                <td><span className="admin-verified-result"><i aria-hidden="true"/> <T>Approved</T></span></td>
-                <td><button className="admin-verified-proof-button" type="button" onClick={() => setSelectedPaymentId(payment.id)} aria-label={`${t('Open payment details')} ${shortId(order)}`}><ReceiptThumbnail payment={payment} customerName={customerName} compact/></button></td>
+                <td data-label={t('Order')}><button className="admin-verified-order-link" type="button" onClick={() => setSelectedPaymentId(payment.id)}>#{shortId(order)}</button><small>{ageLabel(payment.createdAt, t)}</small></td>
+                <td data-label={t('Customer')}><div className="admin-verified-customer"><span className="admin-payment-customer-avatar" aria-hidden="true">{initials(customerName)}</span><span><strong>{customerName}</strong><small>{order.customer?.phone || '—'}</small></span></div></td>
+                <td data-label={t('Amount')}><strong>{money(payment.amountETB ?? order.totalETB, language)}</strong></td>
+                <td data-label={t('Method')}><span className={`payment-method-chip method-${payment.paymentMethod || 'unknown'}`}><T>{methodName(payment.paymentMethod)}</T></span></td>
+                <td data-label={t('Result')}><span className="admin-verified-result"><i aria-hidden="true"/> <T>Approved</T></span></td>
+                <td data-label={t('Screenshot')}><button className="admin-verified-proof-button" type="button" onClick={() => setSelectedPaymentId(payment.id)} aria-label={`${t('Open payment details')} ${shortId(order)}`}><ReceiptThumbnail payment={payment} customerName={customerName} compact/></button></td>
               </tr>;
             }) : <tr><td className="admin-verified-empty" colSpan="6"><T>No verified payments yet.</T></td></tr>}</tbody>
           </table>

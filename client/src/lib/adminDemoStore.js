@@ -16,6 +16,10 @@ const DEFAULT_DATA = {
     { id: 'demo-material-labels', name: 'Example labels', category: 'Packaging', quantity: 4, minimumStock: 8, unit: 'sheets', supplier: 'Sample supplier', demoExample: true },
     { id: 'demo-material-base', name: 'Example base oil', category: 'Ingredients', quantity: 3, minimumStock: 2, unit: 'litres', supplier: 'Sample supplier', demoExample: true }
   ],
+  staff: [
+    { id: 'demo-owner', name: 'Shop owner', username: 'owner', role: 'owner', enabled: true },
+    { id: 'demo-staff', name: 'Staff member', username: 'staff', role: 'staff', enabled: true }
+  ],
   orders: [
     { id: 'DEMO-1042', customer: 'Sample Customer A', items: 'Kids Hair Oil × 1', totalETB: 850, status: 'Payment submitted', paymentMethod: 'bank', createdAt: '14 Dec · 11:39 AM' },
     { id: 'DEMO-1043', customer: 'Sample Customer B', items: 'Treatment Oil × 2', totalETB: 2400, status: 'Payment submitted', paymentMethod: 'telebirr', createdAt: '14 Dec · 11:37 AM' },
@@ -44,6 +48,7 @@ function migrateDemoData(data) {
       ? { ...DEFAULT_TELEGRAM_BOT_SETTINGS, ...data.telegramBot }
       : { ...DEFAULT_TELEGRAM_BOT_SETTINGS }
   };
+  const withStaff = Array.isArray(withBotSettings.staff) ? withBotSettings.staff : clone(DEFAULT_DATA.staff);
   const verifiedExample = DEFAULT_DATA.payments.find(payment => payment.id === 'DEMO-PAY-1044');
   const payments = withBotSettings.payments.map(payment => ['DEMO-PAY-1042', 'DEMO-PAY-1043'].includes(payment.id) && !payment.referenceNumber
     ? { ...payment, referenceNumber: payment.orderId }
@@ -52,8 +57,8 @@ function migrateDemoData(data) {
     payments.push(clone(verifiedExample));
   }
   return payments.some((payment, index) => payment !== withBotSettings.payments[index]) || payments.length !== withBotSettings.payments.length
-    ? { ...withBotSettings, payments }
-    : withBotSettings;
+    ? { ...withBotSettings, staff: withStaff, payments }
+    : { ...withBotSettings, staff: withStaff };
 }
 
 export function readAdminDemoData(storage) {

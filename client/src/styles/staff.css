@@ -282,7 +282,6 @@
 .secure-admin-menu-toggle,.local-demo-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin:0 0 12px;padding:8px 10px;border:1px solid #4b4051;border-radius:10px;background:#352a3d;color:#f4edf6;font:600 12px 'DM Sans',Arial,sans-serif;cursor:pointer;text-align:left}
 .secure-admin-menu-toggle:hover,.local-demo-menu-toggle:hover{background:#463650;color:#fff}
 .secure-admin-menu-toggle:focus-visible,.local-demo-menu-toggle:focus-visible{outline:2px solid #e6cb94;outline-offset:2px}
-.secure-admin-sidebar .secure-admin-nav:not(.is-open),.local-demo-sidebar .local-demo-side-nav:not(.is-open){display:none}
 .local-demo-menu-toggle{border-color:#e1e4e8;background:#f3f4f6;color:#353b43}
 .admin-filter-bar{flex-wrap:wrap;align-items:center;margin:0 0 14px}
 .admin-filter-bar .admin-search-field{flex:1 1 260px;min-width:0}
@@ -343,4 +342,49 @@
   .local-demo-sidebar{padding:10px 12px;min-height:0}
   .local-demo-brand{padding:0 2px 8px}
   .local-demo-main{padding-bottom:94px}
+}
+
+/* Compact admin tables and Profile workspace actions */
+.secure-admin-main .inventory-table,.local-demo-content .inventory-table{font-size:12px;min-width:720px}
+.secure-admin-main .material-table,.local-demo-content .material-table{min-width:780px}
+.secure-admin-main .inventory-table th,.local-demo-content .inventory-table th{padding:9px 10px;font-size:10px}
+.secure-admin-main .inventory-table td,.local-demo-content .inventory-table td{padding:9px 10px}
+.secure-admin-main .table-product,.local-demo-content .table-product{min-width:180px;gap:9px}
+.secure-admin-main .table-thumb,.local-demo-content .table-thumb{flex-basis:44px;width:44px;height:44px;font-size:24px}
+.secure-admin-main .table-actions .small-button,.local-demo-content .table-actions .small-button{min-height:32px;padding:5px 8px;font-size:11px}
+.admin-orders-table{min-width:760px}
+.admin-orders-table th{padding:9px 10px}
+.admin-orders-table td{padding:9px 10px}
+.admin-verified-table{min-width:640px}
+.admin-verified-table th{padding:0 10px}
+.admin-verified-table td{height:50px;padding:7px 10px}
+.admin-team-card{padding:10px 12px}
+.admin-workspace-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid #e7e9e5}
+.admin-workspace-actions button,.admin-workspace-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid #dfe4df;border-radius:8px;background:#fff;color:#455449;font:600 11px 'DM Sans',Arial,sans-serif;text-decoration:none;cursor:pointer}
+.admin-workspace-actions button:hover,.admin-workspace-actions a:hover{background:#f3f5f2;color:#293b30}
+.admin-workspace-actions button:focus-visible,.admin-workspace-actions a:focus-visible{outline:2px solid #78528a;outline-offset:2px}
+@media(max-width:760px){
+  .table-scroll,.admin-orders-table-wrap,.admin-verified-table-wrap{overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+  .table-scroll::after{display:none}
+  .inventory-table,.admin-orders-table,.admin-verified-table{display:block;width:100%;min-width:0!important;font-size:12px}
+  .inventory-table thead,.admin-orders-table thead,.admin-verified-table thead{display:none}
+  .inventory-table tbody,.admin-orders-table tbody,.admin-verified-table tbody{display:grid;gap:10px}
+  .inventory-table tbody tr,.admin-orders-table tbody tr.admin-order-row,.admin-verified-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;padding:12px;border:1px solid #e5e8e4;border-radius:12px;background:#fff;box-shadow:0 2px 8px #1d302307}
+  .inventory-table td,.admin-orders-table tbody tr.admin-order-row td,.admin-verified-table tbody td{display:block;min-width:0!important;max-width:none!important;height:auto!important;padding:0!important;border:0!important}
+  .inventory-table td::before,.admin-orders-table tbody tr.admin-order-row td::before,.admin-verified-table tbody td::before{content:attr(data-label);display:block;margin-bottom:4px;color:#858e86;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .inventory-table td:first-child,.inventory-table td:last-child,.admin-orders-table tbody tr.admin-order-row td:first-child,.admin-orders-table tbody tr.admin-order-row td:last-child,.admin-verified-table tbody td:first-child,.admin-verified-table tbody td:last-child{grid-column:1/-1}
+  .inventory-table .table-product{min-width:0}
+  .inventory-table .table-thumb{flex-basis:38px;width:38px;height:38px}
+  .inventory-table .table-actions,.inventory-table .local-demo-actions{flex-wrap:wrap;white-space:normal}
+  .inventory-table .table-actions .small-button{flex:1 1 auto;min-width:72px}
+  .admin-orders-table tbody tr.admin-order-detail-row{display:block;padding:0;border:0;background:transparent;box-shadow:none}
+  .admin-orders-table tbody tr.admin-order-detail-row>td{display:block;grid-column:1/-1;padding:0!important}
+  .admin-orders-table tbody tr.admin-order-detail-row>td::before{display:none}
+  .admin-order-detail{padding:12px;border:1px solid #e7ece6;border-radius:10px}
+  .admin-order-payment-fields,.admin-order-payment-record{grid-template-columns:1fr}
+  .admin-order-item-list li{align-items:flex-start;flex-direction:column;gap:4px}
+  .admin-verified-table .admin-verified-customer{min-width:0}
+  .admin-verified-table .admin-verified-proof-button{justify-self:start}
+  .admin-workspace-actions{display:grid;grid-template-columns:1fr}
+  .admin-workspace-actions button,.admin-workspace-actions a{width:100%}
 }

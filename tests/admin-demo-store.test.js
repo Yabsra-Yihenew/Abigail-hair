@@ -59,6 +59,21 @@ test('invalid or unavailable browser storage falls back without throwing', () =>
   assert.equal(writeAdminDemoData(createAdminDemoData(), blocked), false);
 });
 
+test('browser admin demo migrates local team accounts and preserves staff edits', () => {
+  const storage = memoryStorage();
+  const legacy = createAdminDemoData();
+  delete legacy.staff;
+  writeAdminDemoData(legacy, storage);
+  const upgraded = readAdminDemoData(storage);
+  assert.equal(upgraded.staff.length, 2);
+  assert.deepEqual(upgraded.staff.map(user => user.role), ['owner', 'staff']);
+  upgraded.staff[1].enabled = false;
+  writeAdminDemoData(upgraded, storage);
+  assert.equal(readAdminDemoData(storage).staff[1].enabled, false);
+  const reset = resetAdminDemoData(storage);
+  assert.equal(reset.staff[1].enabled, true);
+});
+
 test('reset restores Telegram demo settings together with the sample shop data', () => {
   const storage = memoryStorage();
   const edited = createAdminDemoData();
