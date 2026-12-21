@@ -388,3 +388,92 @@
   .admin-workspace-actions{display:grid;grid-template-columns:1fr}
   .admin-workspace-actions button,.admin-workspace-actions a{width:100%}
 }
+
+/* Green admin navigation, compact forms, and desktop navigation collapse */
+.staff-demo-page{background:#f3f7f3;color:#26372b}
+.staff-demo-page .local-demo-main h1,.staff-demo-page .local-demo-main h2,.staff-demo-page .local-demo-main h3,.staff-demo-page .local-demo-main h4{color:#24372b;font-family:'DM Sans',Arial,sans-serif}
+.staff-demo-page .local-demo-main:has(.admin-payments-page) .local-demo-page-heading h1{color:#24372b;font-family:'DM Sans',Arial,sans-serif}
+.staff-demo-page .local-demo-page-heading .eyebrow,.staff-demo-page .admin-eyebrow{color:#4f7657}
+.staff-demo-page .local-demo-page-heading>div>p:last-child,.staff-demo-page .local-demo-section-heading p{color:#6c7b70}
+.secure-admin-sidebar,.local-demo-sidebar{background:linear-gradient(180deg,#1f4d35 0%,#173b29 100%);border-color:#356047;color:#f4f8f3;box-shadow:0 8px 24px #173b2924}
+.secure-admin-brand,.local-demo-brand{color:#f7fbf6}
+.secure-admin-brand-mark,.local-demo-logo{background:#e2f0e4;color:#1f4d35}
+.secure-admin-brand small,.local-demo-brand small{color:#b9d2bf}
+.secure-admin-profile,.local-demo-profile{background:#2b5a3e}
+.secure-admin-profile-avatar,.local-demo-avatar{background:#dcebdd;color:#1f4d35}
+.secure-admin-profile strong,.local-demo-profile strong{color:#fff}
+.secure-admin-profile small,.local-demo-profile small{color:#c4d8c8}
+.secure-admin-nav button,.local-demo-side-nav button{color:#d5e6d8}
+.secure-admin-nav button:hover,.local-demo-side-nav button:hover{background:#2f6243;color:#fff}
+.secure-admin-nav button.active,.local-demo-side-nav button.active{background:#e2f0e4;color:#173b29;box-shadow:none}
+.secure-admin-nav-icon,.local-demo-nav-icon{color:#b9d2bf}
+.secure-admin-nav button.active .secure-admin-nav-icon,.local-demo-side-nav button.active .local-demo-nav-icon{color:#1f4d35}
+.secure-admin-nav-count,.local-demo-nav-count{background:#f3d8d2;color:#8f3c35}
+.secure-admin-workspace .admin-mobile-nav,.local-admin-layout .admin-mobile-nav{background:#173b29;border-top-color:#356047;box-shadow:0 -4px 18px #173b2924}
+.secure-admin-workspace .admin-mobile-nav button,.local-admin-layout .admin-mobile-nav button{color:#c4d8c8}
+.secure-admin-workspace .admin-mobile-nav button.active,.local-admin-layout .admin-mobile-nav button.active{background:#e2f0e4;color:#173b29}
+.secure-admin-workspace .admin-mobile-nav-badge,.local-admin-layout .admin-mobile-nav-badge{background:#f3d8d2;color:#8f3c35}
+.staff-demo-page .button-dark,.staff-demo-page .admin-primary-button,.staff-demo-page .admin-secondary-button.is-primary{background:#1f5a3a;border-color:#1f5a3a;color:#fff}
+.staff-demo-page .button-dark:hover,.staff-demo-page .admin-primary-button:hover,.staff-demo-page .admin-secondary-button.is-primary:hover{background:#174729;border-color:#174729;color:#fff}
+.staff-demo-page .local-demo-text-button{color:#2f6243}
+.admin-nav-toggle{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;margin:0 0 12px;padding:7px 9px;border:1px solid #4b7c5b;border-radius:9px;background:#2f6243;color:#f4f8f3;font:600 11px 'DM Sans',Arial,sans-serif;cursor:pointer}
+.admin-nav-toggle:hover{background:#3b7450;color:#fff}
+.admin-nav-toggle:focus-visible{outline:2px solid #d9edda;outline-offset:2px}
+.admin-nav-toggle>span:first-child{font-size:18px;line-height:1}
+.admin-nav-toggle-label{white-space:nowrap}
+.staff-page .staff-card.form-grid,.staff-page .admin-form-card{padding:16px!important;margin:14px 0 18px!important;border-radius:12px;gap:10px 12px;box-shadow:0 4px 14px #173b2909}
+.staff-page .staff-card.form-grid h3{font-size:18px!important}
+.staff-page .staff-card.form-grid label{font-size:12px}
+.staff-page .staff-card.form-grid input,.staff-page .staff-card.form-grid select,.staff-page .staff-card.form-grid textarea{min-height:38px;margin-top:4px;padding:8px 10px;border-radius:7px;font-size:13px}
+.staff-page .staff-card.form-grid textarea{min-height:70px}
+.staff-page .staff-card.form-grid small{font-size:11px}
+.staff-page .staff-card.form-grid .check-label input{width:18px;min-height:18px;margin:0;padding:0}
+.staff-page .staff-card.form-grid .form-actions{gap:8px}
+.staff-page .staff-card.form-grid .form-actions .button,.staff-page .staff-card.form-grid .form-actions .quiet-button,.staff-page .staff-card.form-grid .form-actions .admin-primary-button,.staff-page .staff-card.form-grid .form-actions .admin-secondary-button{min-height:36px;padding:7px 12px;font-size:12px}
+.staff-demo-page .local-demo-form,.staff-demo-page .admin-form-card{max-width:860px}
+.staff-page .admin-order-payment-fields input,.staff-page .admin-order-payment-fields textarea{min-height:38px;padding:8px 10px;font-size:12px}
+.staff-page .admin-order-payment-fields textarea{min-height:70px}
+@media(max-width:760px){.secure-admin-workspace .admin-nav-toggle{display:none!important}}
+@media(max-width:700px){.local-admin-layout .admin-nav-toggle{display:none!important}}
+@media(min-width:761px){
+  .secure-admin-workspace.is-nav-collapsed{grid-template-columns:76px minmax(0,1fr);gap:18px}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-sidebar{align-items:center;padding:14px 10px}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-brand,.secure-admin-workspace.is-nav-collapsed .secure-admin-profile{justify-content:center}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-brand>span:last-child,.secure-admin-workspace.is-nav-collapsed .secure-admin-profile>span:last-child{display:none}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-brand{padding:2px 0 14px}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-profile{width:52px;margin:0 0 10px;padding:8px;background:transparent}
+  .secure-admin-workspace.is-nav-collapsed .admin-nav-toggle{width:44px;padding:0;margin:0 0 12px}
+  .secure-admin-workspace.is-nav-collapsed .admin-nav-toggle-label{display:none}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-nav{width:100%;gap:6px}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-nav-group{width:100%;margin:0 0 8px}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-nav-heading{display:none}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-nav button{position:relative;justify-content:center;width:44px;min-height:44px;margin:0 auto;padding:0}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-nav-label{display:none}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-nav-icon{flex:0 0 22px;width:22px;font-size:20px}
+  .secure-admin-workspace.is-nav-collapsed .secure-admin-nav-count{position:absolute;top:2px;right:2px;margin:0;min-width:16px;height:16px;padding:0 3px;font-size:8px}
+}
+@media(max-width:700px){
+  .staff-demo-page .staff-card.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 10px;padding:14px!important}
+  .staff-demo-page .staff-card.form-grid>*{grid-column:auto}
+  .staff-demo-page .staff-card.form-grid>h3,.staff-demo-page .staff-card.form-grid>.wide,.staff-demo-page .staff-card.form-grid>.check-label,.staff-demo-page .staff-card.form-grid>.form-actions{grid-column:1/-1}
+  .staff-demo-page .staff-card.form-grid input,.staff-demo-page .staff-card.form-grid select,.staff-demo-page .staff-card.form-grid textarea{min-height:44px;padding:8px 9px;font-size:16px}
+  .staff-demo-page .staff-card.form-grid textarea{min-height:70px}
+}
+@media(min-width:701px){
+  .local-admin-layout.is-nav-collapsed{grid-template-columns:76px minmax(0,1fr);gap:16px}
+  .local-admin-layout.is-nav-collapsed .local-demo-sidebar{align-items:center;padding:14px 10px}
+  .local-admin-layout.is-nav-collapsed .local-demo-brand,.local-admin-layout.is-nav-collapsed .local-demo-profile{justify-content:center}
+  .local-admin-layout.is-nav-collapsed .local-demo-brand>span:last-child,.local-admin-layout.is-nav-collapsed .local-demo-profile>span:last-child{display:none}
+  .local-admin-layout.is-nav-collapsed .local-demo-brand{padding:3px 0 14px}
+  .local-admin-layout.is-nav-collapsed .local-demo-profile{width:52px;margin:0 0 10px;padding:8px;background:transparent}
+  .local-admin-layout.is-nav-collapsed .admin-nav-toggle{width:44px;padding:0;margin:0 0 12px}
+  .local-admin-layout.is-nav-collapsed .admin-nav-toggle-label{display:none}
+  .local-admin-layout.is-nav-collapsed .local-demo-side-nav{width:100%;gap:6px}
+  .local-admin-layout.is-nav-collapsed .local-demo-side-nav button{position:relative;justify-content:center;width:44px;min-height:44px;margin:0 auto;padding:0}
+  .local-admin-layout.is-nav-collapsed .local-demo-nav-label{display:none}
+  .local-admin-layout.is-nav-collapsed .local-demo-nav-icon{flex:0 0 22px;width:22px;font-size:20px}
+  .local-admin-layout.is-nav-collapsed .local-demo-nav-count{position:absolute;top:2px;right:2px;margin:0;min-width:16px;height:16px;padding:0 3px;font-size:8px}
+}
+@media(max-width:760px){
+  .secure-admin-main .staff-card.form-grid input,.secure-admin-main .staff-card.form-grid select,.secure-admin-main .staff-card.form-grid textarea{min-height:44px;font-size:16px}
+}

@@ -10,6 +10,7 @@ import AdminPayments from './AdminPayments';
 import LocalAdminDemo from './LocalAdminDemo';
 import AdminFilterBar from '../components/AdminFilterBar';
 import AdminMobileNav from '../components/AdminMobileNav';
+import AdminNavToggle from '../components/AdminNavToggle';
 import { filterAdminRecords } from '../lib/adminFilters';
 
 const AdminProfile = lazy(() => import('./AdminProfile'));
@@ -50,6 +51,7 @@ export default function Admin() {
   const [login, setLogin] = useState({ username: '', password: '' });
   const expireAuth = useCallback(() => setMe(null), []);
   const [demoMode, setDemoMode] = useState(() => new URLSearchParams(window.location.search).get('demo') === '1');
+  const [navCollapsed, setNavCollapsed] = useState(false);
   const [inventorySearch, setInventorySearch] = useState(''), [inventoryStatus, setInventoryStatus] = useState('all');
   const [guideSearch, setGuideSearch] = useState(''), [guideStatus, setGuideStatus] = useState('all');
   const [packageSearch, setPackageSearch] = useState(''), [packageStatus, setPackageStatus] = useState('all');
@@ -260,9 +262,9 @@ export default function Admin() {
         <h2><T>Staff workspace</T></h2>
         <button className="button button-dark" type="button" onClick={openDemo}><T>Open workspace</T></button>
       </div>
-    </section> : <section className="workspace secure-admin-workspace" id="workspace">
+    </section> : <section className={`workspace secure-admin-workspace${navCollapsed ? ' is-nav-collapsed' : ''}`} id="workspace">
       <aside className="secure-admin-sidebar">
-        <a className="secure-admin-brand" href="/">
+        <a className="secure-admin-brand" href="/" aria-label={t('Abigail Hair Food staff workspace')}>
           <span className="secure-admin-brand-mark">AH</span>
           <span><strong>Abigail Hair Food</strong><small><T>STAFF WORKSPACE</T></small></span>
         </a>
@@ -270,11 +272,12 @@ export default function Admin() {
           <span className="secure-admin-profile-avatar" aria-hidden="true">{String(me.name || me.username || 'A').split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()}</span>
           <span><strong>{me.name || me.username}</strong><small><T>{me.role === 'owner' ? 'Shop owner' : 'Authorized staff'}</T></small></span>
         </div>
+        <AdminNavToggle collapsed={navCollapsed} onToggle={() => setNavCollapsed(current => !current)} controls="secure-admin-navigation"/>
         <nav id="secure-admin-navigation" className="secure-admin-nav" aria-label={t('Admin sections')}>
           {navGroups.map(group => <div className="secure-admin-nav-group" key={group.title}>
             <span className="secure-admin-nav-heading"><T>{group.title}</T></span>
-            {group.items.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => selectSection(key)}>
-              <span className="secure-admin-nav-icon" aria-hidden="true">{icon}</span><T>{label}</T>
+            {group.items.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} aria-label={t(label)} title={t(label)} onClick={() => selectSection(key)}>
+              <span className="secure-admin-nav-icon" aria-hidden="true">{icon}</span><span className="secure-admin-nav-label"><T>{label}</T></span>
               {key === 'payments' && pendingPaymentProofs > 0 && <span className="secure-admin-nav-count" aria-label={`${pendingPaymentProofs} payments to review`}>{pendingPaymentProofs}</span>}
             </button>)}
           </div>)}
