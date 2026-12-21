@@ -44,7 +44,7 @@ export default function AdminTelegram({ onAuthExpired, onNavigate, demo = false,
     setError(''); setNotice('');
   };
   const refresh = () => {
-    if (demo) { setSettings(withTelegramBotDefaults(demoSettings)); setNotice('Demo preview refreshed.'); return; }
+    if (demo) { setSettings(withTelegramBotDefaults(demoSettings)); setNotice('Settings refreshed.'); return; }
     load();
   };
   const save = async event => {
@@ -56,7 +56,7 @@ export default function AdminTelegram({ onAuthExpired, onNavigate, demo = false,
         onDemoSave?.(next);
         setSettings(next);
         setConnection({ demo: true });
-        setNotice('Demo bot settings saved in this browser. The customer-bot preview is up to date.');
+        setNotice('Settings saved.');
         return;
       }
       const result = await send('/staff/telegram/settings', 'PUT', settings);
@@ -77,7 +77,7 @@ export default function AdminTelegram({ onAuthExpired, onNavigate, demo = false,
     } finally { setSaving(false); }
   };
   const apply = async () => {
-    if (demo) { setNotice('The demo preview already reflects the saved settings.'); return; }
+    if (demo) { setNotice('Settings are up to date.'); return; }
     setApplying(true); setError(''); setNotice('');
     try {
       const result = await send('/staff/telegram/apply', 'POST', {});
@@ -104,22 +104,21 @@ export default function AdminTelegram({ onAuthExpired, onNavigate, demo = false,
     const didReset = onResetDemo?.();
     if (didReset === false) return;
     setSettings(withTelegramBotDefaults());
-    setNotice('Browser demo data and sample bot settings were reset to their original state.');
+    setNotice('Workspace settings restored.');
   };
 
   const configured = Boolean(status?.notificationsConfigured);
   const botConfigured = Boolean(connection?.telegramConfigured || status?.botTokenConfigured);
-  const connectionLabel = demo ? 'Local preview' : !botConfigured ? 'Needs connection' : connection?.applied === false ? 'Apply needed' : 'Bot token present';
+  const connectionLabel = demo ? 'Workspace settings' : !botConfigured ? 'Needs connection' : connection?.applied === false ? 'Apply needed' : 'Bot token present';
   const navigate = key => onNavigate?.(demo && key === 'channel-posts' ? 'sales' : key);
 
   return <section className="admin-content-section admin-telegram-section">
     <div className="admin-section-heading"><div><p className="admin-eyebrow"><T>24/7 CUSTOMER BOT · OWNER CONTROL</T></p><h2><T>Telegram bot management</T></h2><p><T>Manage the customer introduction, checkout details, and available commands from one place. Saved settings are used by customer replies immediately.</T></p></div><button className="admin-secondary-button" type="button" onClick={refresh} disabled={loading || saving}><span aria-hidden="true">⟳</span><T>Refresh</T></button></div>
-    {demo && <div className="admin-draft-warning admin-telegram-demo-warning"><span aria-hidden="true">◇</span><p><strong><T>DEMO PREVIEW ONLY</T></strong><br/><T>Saving changes updates this browser’s sample bot preview, not the real Telegram bot or shop checkout. Use the secure owner panel to manage the live bot.</T></p></div>}
     <p className={`admin-inline-notice${error ? ' is-error' : notice ? ' is-success' : ''}`} role="status" aria-live="polite">{error || (notice && <T>{notice}</T>)}</p>
     {loading ? <div className="loading-state"><T>Loading Telegram bot controls…</T></div> : <>
       <article className={`admin-bot-card${botConfigured && !demo ? ' is-configured' : ' is-missing'}`}>
         <div className="admin-bot-card-icon" aria-hidden="true">➤</div>
-        <div className="admin-bot-card-copy"><span className="admin-bot-kicker"><T>24/7 CUSTOMER BOT</T></span><h3><T>{demo ? 'Sample customer-bot controls' : botConfigured ? 'Owner controls are available' : 'Connect the bot to apply changes'}</T></h3><p><T>{demo ? 'Edit the sample introduction and checkout details below. The preview updates as you type and after saving.' : botConfigured ? 'Saving updates the server settings and synchronizes the bot profile, commands, and webhook when Telegram is connected.' : 'You can save settings now. Add TELEGRAM_BOT_TOKEN on the API server and use Apply to synchronize them with Telegram.'}</T></p></div>
+        <div className="admin-bot-card-copy"><span className="admin-bot-kicker"><T>24/7 CUSTOMER BOT</T></span><h3><T>{demo ? 'Customer bot controls' : botConfigured ? 'Owner controls are available' : 'Connect the bot to apply changes'}</T></h3><p><T>{demo ? 'Manage the customer introduction and checkout details below.' : botConfigured ? 'Saving updates the server settings and synchronizes the bot profile, commands, and webhook when Telegram is connected.' : 'You can save settings now. Add TELEGRAM_BOT_TOKEN on the API server and use Apply to synchronize them with Telegram.'}</T></p></div>
         <span className={`admin-bot-status-pill${botConfigured && !demo ? ' is-ready' : ''}`}><i aria-hidden="true"/><T>{connectionLabel}</T></span>
       </article>
 
@@ -138,8 +137,8 @@ export default function AdminTelegram({ onAuthExpired, onNavigate, demo = false,
         <label><T>Account holder name</T><input name="accountHolderName" required maxLength="120" value={settings.accountHolderName ?? ''} onChange={event => update('accountHolderName', event.target.value)}/></label>
         <label><T>Delivery fee (ETB)</T><input name="deliveryFee" type="number" min="0" step="0.01" value={settings.deliveryFee ?? ''} onChange={event => update('deliveryFee', event.target.value)}/><small><T>Leave blank if the shop confirms delivery fees per order.</T></small></label>
         <label><T>Free-delivery threshold (ETB)</T><input name="freeDeliveryThreshold" type="number" min="0" step="0.01" value={settings.freeDeliveryThreshold ?? ''} onChange={event => update('freeDeliveryThreshold', event.target.value)}/><small><T>Orders at or above this amount are described as eligible for free delivery.</T></small></label>
-        <div className="form-actions wide"><button className="admin-primary-button" type="submit" disabled={saving || applying}>{saving ? <T>Saving…</T> : <T>{demo ? 'Save demo settings' : 'Save & apply settings'}</T>}</button>{!demo && <button className="admin-secondary-button" type="button" onClick={apply} disabled={applying || saving || !botConfigured}>{applying ? <T>Applying…</T> : <T>Apply to Telegram</T>}</button>}<button className="quiet-button" type="button" onClick={() => { setSettings(withTelegramBotDefaults(demo ? demoSettings : connection?.settings || settings)); setError(''); setNotice(''); }}><T>Reset form</T></button></div>
-        <p className="wide admin-telegram-save-note"><T>{demo ? 'Demo changes stay in this browser and update the sample preview immediately. They do not change the real Telegram bot or shop checkout.' : 'Saving writes the settings to the server and immediately updates Telegram profile/commands when connected. Customer commands read the latest saved settings without a restart.'}</T></p>
+        <div className="form-actions wide"><button className="admin-primary-button" type="submit" disabled={saving || applying}>{saving ? <T>Saving…</T> : <T>{demo ? 'Save settings' : 'Save & apply settings'}</T>}</button>{!demo && <button className="admin-secondary-button" type="button" onClick={apply} disabled={applying || saving || !botConfigured}>{applying ? <T>Applying…</T> : <T>Apply to Telegram</T>}</button>}<button className="quiet-button" type="button" onClick={() => { setSettings(withTelegramBotDefaults(demo ? demoSettings : connection?.settings || settings)); setError(''); setNotice(''); }}><T>Reset form</T></button></div>
+        <p className="wide admin-telegram-save-note"><T>{demo ? 'Saving keeps your customer bot settings up to date.' : 'Saving writes the settings to the server and immediately updates Telegram profile/commands when connected. Customer commands read the latest saved settings without a restart.'}</T></p>
       </form>
 
       <section className="admin-panel admin-bot-commands-panel"><header className="admin-panel-heading"><div><h3><T>Available customer bot commands</T></h3><p><T>These commands are registered with Telegram when the bot is connected and answered using the saved settings.</T></p></div></header><ul className="admin-bot-command-list">{commands.map(item => <li key={item.command}><code>/{item.command}</code><span><T>{item.description}</T></span></li>)}</ul></section>
@@ -149,9 +148,9 @@ export default function AdminTelegram({ onAuthExpired, onNavigate, demo = false,
         <article className="admin-panel admin-telegram-test-panel"><header className="admin-panel-heading"><div><h3><T>Connection test</T></h3><p><T>This sends a short message to the admin chat.</T></p></div></header>{lastTest ? <div className="admin-telegram-last-test"><span aria-hidden="true">✓</span><div><strong><T>Last test delivered</T></strong><small>{lastTest.botUsername ? `@${lastTest.botUsername} · ` : ''}{checkedAt(lastTest.testedAt)}</small></div></div> : <div className="admin-telegram-test-placeholder"><span aria-hidden="true">◌</span><p><T>No successful connection test has been recorded in this page session.</T></p></div>}<button className="admin-primary-button" type="button" onClick={testBot} disabled={!configured || testing || demo}>{testing ? <T>Sending test…</T> : <T>Send test message</T>}</button>{!configured && <small className="muted"><T>Complete both server settings before testing.</T></small>}</article>
       </div>}
 
-      <div className="admin-telegram-footer"><div><strong><T>Payment proof notifications</T></strong><p><T>When a customer submits a receipt, the API sends an alert with their order reference and selected method. Receipt images remain private in the staff dashboard.</T></p></div><button className="admin-secondary-button" type="button" onClick={() => navigate('payments')}><T>{demo ? 'Open sample payments' : 'Open payment reviews'}</T> →</button></div>
-      <div className="admin-telegram-footer is-secondary"><div><strong><T>{demo ? 'Sample sales records' : 'Channel posts are drafts'}</T></strong><p><T>{demo ? 'The demo has no real channel-publishing connection. Sample sales remain in this browser.' : 'This bot integration sends payment alerts and customer replies. Draft channel posts are stored for staff to copy; nothing is published automatically.'}</T></p></div><button className="admin-secondary-button" type="button" onClick={() => navigate('channel-posts')}><T>{demo ? 'Open sample sales' : 'Open post drafts'}</T> →</button></div>
-      {demo && <div className="admin-telegram-footer is-danger"><div><strong><T>Reset browser-stored demo data</T></strong><p><T>Restore the original sample products, orders, payments, and Telegram bot settings. This does not change the real shop or Telegram.</T></p></div><button className="admin-secondary-button is-danger" type="button" onClick={resetDemo}><T>Reset demo data</T></button></div>}
+      <div className="admin-telegram-footer"><div><strong><T>Payment proof notifications</T></strong><p><T>When a customer submits a receipt, the API sends an alert with their order reference and selected method. Receipt images remain private in the staff dashboard.</T></p></div><button className="admin-secondary-button" type="button" onClick={() => navigate('payments')}><T>Open payment reviews</T> →</button></div>
+      <div className="admin-telegram-footer is-secondary"><div><strong><T>{demo ? 'Order records' : 'Channel posts are drafts'}</T></strong><p><T>{demo ? 'Review and manage the order records in this workspace.' : 'This bot integration sends payment alerts and customer replies. Draft channel posts are stored for staff to copy; nothing is published automatically.'}</T></p></div><button className="admin-secondary-button" type="button" onClick={() => navigate('channel-posts')}><T>{demo ? 'Open orders' : 'Open post drafts'}</T> →</button></div>
+      {demo && <div className="admin-telegram-footer is-danger"><div><strong><T>Reset workspace settings</T></strong><p><T>Restore the saved workspace settings without changing the shop.</T></p></div><button className="admin-secondary-button is-danger" type="button" onClick={resetDemo}><T>Reset settings</T></button></div>}
     </>}
   </section>;
 }

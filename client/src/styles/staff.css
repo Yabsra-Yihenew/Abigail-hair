@@ -277,3 +277,46 @@
   .admin-bot-command-list li{grid-template-columns:minmax(0,1fr);gap:5px}
   .admin-telegram-footer.is-danger .admin-secondary-button{width:100%}
 }
+
+/* Collapsible admin navigation and reusable section filters */
+.secure-admin-menu-toggle,.local-demo-menu-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin:0 0 12px;padding:8px 10px;border:1px solid #4b4051;border-radius:10px;background:#352a3d;color:#f4edf6;font:600 12px 'DM Sans',Arial,sans-serif;cursor:pointer;text-align:left}
+.secure-admin-menu-toggle:hover,.local-demo-menu-toggle:hover{background:#463650;color:#fff}
+.secure-admin-menu-toggle:focus-visible,.local-demo-menu-toggle:focus-visible{outline:2px solid #e6cb94;outline-offset:2px}
+.secure-admin-sidebar .secure-admin-nav:not(.is-open),.local-demo-sidebar .local-demo-side-nav:not(.is-open){display:none}
+.local-demo-menu-toggle{border-color:#e1e4e8;background:#f3f4f6;color:#353b43}
+.admin-filter-bar{flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.admin-filter-bar .admin-search-field{flex:1 1 260px;min-width:0}
+.admin-filter-select{display:flex;flex-direction:column;gap:4px;min-width:150px;color:#7b857d;font-size:10px;font-weight:600}
+.staff-page .admin-filter-select select{width:100%;min-width:150px;min-height:40px;margin:0;padding:8px 30px 8px 10px;border:1px solid #e3e7e2;border-radius:9px;background:#fff;color:#405145;font:600 11px 'DM Sans',Arial,sans-serif;outline:0}
+.staff-page .admin-filter-select select:focus{outline:2px solid #78528a;outline-offset:1px}
+.admin-filter-result-count{display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;border-radius:99px;background:#f1f3f0;color:#788178;font-size:10px;font-weight:700;white-space:nowrap}
+.admin-filter-clear{min-height:34px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:#6c5577;font:600 10px 'DM Sans',Arial,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.admin-filter-clear:hover{background:#f5f1f7}
+.admin-access-matrix{margin:0 0 14px;padding:15px 16px;border:1px solid #e7e9e5;border-radius:12px;background:#fff}
+.admin-access-matrix>.admin-eyebrow{margin:0 0 4px;color:#9a664b;font-size:9px;font-weight:700;letter-spacing:.13em}
+.admin-access-matrix h3{margin:0 0 12px;color:#304137;font-size:15px}
+.admin-access-matrix-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-access-matrix-grid article{padding:11px 12px;border-radius:9px;background:#f7f8f5}
+.admin-access-matrix-grid strong{display:block;margin-bottom:5px;color:#3c5142;font-size:11px}
+.admin-access-matrix-grid p{margin:0;color:#778178;font-size:10px;line-height:1.55}
+@media(max-width:760px){
+  .secure-admin-sidebar .secure-admin-nav.is-open{display:grid;width:100%;max-width:100%;overflow:visible;padding:0;scrollbar-width:auto}
+  .secure-admin-sidebar .secure-admin-nav.is-open .secure-admin-nav-group{display:grid;flex:none;width:100%;margin:0 0 8px;padding:0 0 8px;border-right:0;border-bottom:1px solid #44394b}
+  .secure-admin-sidebar .secure-admin-nav.is-open .secure-admin-nav-group:last-child{border-bottom:0}
+  .secure-admin-sidebar .secure-admin-nav.is-open .secure-admin-nav-heading{display:block;padding:7px 10px 4px}
+  .secure-admin-sidebar .secure-admin-nav.is-open button{width:100%;min-height:42px;padding:9px 10px;font-size:12px}
+  .secure-admin-sidebar .secure-admin-nav.is-open .secure-admin-nav-icon{display:inline-grid;flex-basis:19px;width:19px;font-size:17px}
+  .secure-admin-menu-toggle{min-height:42px;font-size:13px}
+  .admin-filter-bar{align-items:stretch;flex-direction:column}
+  .admin-filter-bar .admin-search-field{width:100%;flex-basis:auto}
+  .admin-filter-select{width:100%;min-width:0}
+  .staff-page .admin-filter-select select{width:100%;min-width:0;min-height:44px;font-size:14px}
+  .admin-filter-result-count{align-self:flex-start}
+  .admin-filter-clear{align-self:flex-start}
+  .admin-access-matrix-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .local-demo-sidebar .local-demo-side-nav.is-open{display:grid;width:100%;max-width:100%;overflow:visible;padding:0}
+  .local-demo-sidebar .local-demo-side-nav.is-open button{width:100%;min-height:42px;padding:9px 11px}
+  .local-demo-menu-toggle{min-height:42px;font-size:13px}
+}
