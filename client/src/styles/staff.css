@@ -320,3 +320,27 @@
   .local-demo-sidebar .local-demo-side-nav.is-open button{width:100%;min-height:42px;padding:9px 11px}
   .local-demo-menu-toggle{min-height:42px;font-size:13px}
 }
+
+/* Phone bottom-tab navigation, matching the compact admin reference */
+.admin-mobile-nav{display:none;position:fixed;z-index:1100;right:0;bottom:0;left:0;width:100%;max-width:none;margin:0;padding:6px 4px max(6px,env(safe-area-inset-bottom));overflow-x:auto;overflow-y:hidden;background:#fff;border-top:1px solid #e5e7eb;box-shadow:0 -4px 18px #20242a12;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.admin-mobile-nav::-webkit-scrollbar{display:none}
+.admin-mobile-nav button{position:relative;display:flex;flex:1 0 56px;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;max-width:96px;min-height:58px;padding:6px 3px;border:0;border-radius:0;background:transparent;color:#8a8f98;font:500 9px 'DM Sans',Arial,sans-serif;white-space:nowrap;cursor:pointer;scroll-snap-align:start}
+.admin-mobile-nav button.active{background:#f5f5f5;color:#202124;font-weight:700}
+.admin-mobile-nav-icon{display:grid;place-items:center;width:24px;height:24px;font-size:20px;line-height:1}
+.admin-mobile-nav-label{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.admin-mobile-nav-badge{position:absolute;top:3px;right:calc(50% - 23px);display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#b33137;color:#fff;font-size:8px;font-weight:700}
+@media(max-width:760px){
+  .secure-admin-workspace .admin-mobile-nav{display:flex}
+  .secure-admin-menu-toggle,.secure-admin-sidebar .secure-admin-nav,.secure-admin-profile{display:none!important}
+  .secure-admin-sidebar{padding:10px 12px;min-height:0}
+  .secure-admin-brand{padding:0 2px 8px}
+  .secure-admin-sidebar-footer{margin-top:0;padding-top:8px}
+  .secure-admin-main{padding-bottom:94px}
+}
+@media(max-width:700px){
+  .local-admin-layout .admin-mobile-nav{display:flex}
+  .local-demo-menu-toggle,.local-demo-sidebar .local-demo-side-nav,.local-demo-profile{display:none!important}
+  .local-demo-sidebar{padding:10px 12px;min-height:0}
+  .local-demo-brand{padding:0 2px 8px}
+  .local-demo-main{padding-bottom:94px}
+}
