@@ -1,6 +1,6 @@
 import { T, useLanguage } from '../context/LanguageContext';
 
-export default function AdminMobileNav({ items, activeSection, activeMode, onNavigate, label = 'Staff management sections' }) {
+export default function AdminMobileNav({ items, activeSection, activeMode, onNavigate, label = 'Admin sections' }) {
   const { t } = useLanguage();
 
   return <nav className="admin-mobile-nav" aria-label={t(label)}>

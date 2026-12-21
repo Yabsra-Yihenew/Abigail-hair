@@ -1,22 +1,26 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { createAdminDemoData, readAdminDemoData, resetAdminDemoData, writeAdminDemoData } from '../lib/adminDemoStore';
 import AdminPayments from './AdminPayments';
+import AdminOrders from './AdminOrders';
+import LocalAdminTeam from './LocalAdminTeam';
 import { T, useLanguage } from '../context/LanguageContext';
 import AdminFilterBar from '../components/AdminFilterBar';
 import AdminMobileNav from '../components/AdminMobileNav';
+import AdminWorkspaceActions from '../components/AdminWorkspaceActions';
 import { filterAdminRecords } from '../lib/adminFilters';
 
 const AdminTelegram = lazy(() => import('./AdminTelegram'));
 const orderNext = { 'Paid · sample only': 'Preparing', Preparing: 'Ready', Ready: 'Completed' };
-const navItems = [['dashboard', 'Dashboard', '▦'], ['products', 'Products', '◇'], ['sales', 'Sales', '↗'], ['stock', 'Stock', '△'], ['payments', 'Payments', '▣'], ['telegram', 'Telegram bot', '➤']];
+const navItems = [['dashboard', 'Dashboard', '▦'], ['products', 'Products', '◇'], ['sales', 'Orders', '▤'], ['stock', 'Stock', '△'], ['payments', 'Payments', '◉'], ['telegram', 'Telegram bot', '➤'], ['staff', 'Team', '♙'], ['profile', 'Profile', '◉']];
 const mobileNavItems = [
   { id: 'dashboard', section: 'dashboard', label: 'Dashboard', icon: '⌂' },
   { id: 'products', section: 'products', label: 'Products', icon: '◇' },
   { id: 'sales', section: 'sales', label: 'Orders', icon: '▤' },
   { id: 'stock', section: 'stock', label: 'Stock', icon: '△' },
   { id: 'telegram', section: 'telegram', label: 'Bot', icon: '➤' },
-  { id: 'payments', section: 'payments', label: 'Payments', icon: '◉' }
+  { id: 'payments', section: 'payments', label: 'Payments', icon: '◉' },
+  { id: 'staff', section: 'staff', label: 'Team', icon: '♙' },
+  { id: 'profile', section: 'profile', label: 'Profile', icon: '◉' }
 ];
 const productFilterOptions = [['all', 'All products'], ['in-stock', 'In stock'], ['low', 'Low stock'], ['out', 'Out of stock'], ['unknown', 'Not counted'], ['shown', 'Shown'], ['hidden', 'Hidden']];
 const materialFilterOptions = [['all', 'All materials'], ['in-stock', 'In stock'], ['low', 'Low stock'], ['out', 'Out of stock'], ['unknown', 'Not counted']];
@@ -66,20 +70,11 @@ export default function LocalAdminDemo({ onExit }) {
   const [form, setForm] = useState(null);
   const [notice, setNotice] = useState('');
   const [storageUnavailable, setStorageUnavailable] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(() => typeof window === 'undefined' || !window.matchMedia?.('(max-width: 700px)').matches);
   const [productSearch, setProductSearch] = useState(''), [productStatus, setProductStatus] = useState('all');
   const [materialSearch, setMaterialSearch] = useState(''), [materialStatus, setMaterialStatus] = useState('all');
   const [salesSearch, setSalesSearch] = useState(''), [salesStatus, setSalesStatus] = useState('all');
 
   useEffect(() => { setStorageUnavailable(!writeAdminDemoData(data)); }, [data]);
-  useEffect(() => {
-    const media = window.matchMedia?.('(max-width: 700px)');
-    if (!media) return undefined;
-    const syncMenu = () => setMenuOpen(!media.matches);
-    syncMenu();
-    media.addEventListener?.('change', syncMenu);
-    return () => media.removeEventListener?.('change', syncMenu);
-  }, []);
   useEffect(() => {
     if (!notice) return undefined;
     const timer = window.setTimeout(() => setNotice(''), 3500);
@@ -93,9 +88,11 @@ export default function LocalAdminDemo({ onExit }) {
   const outOfStockCount = data.products.filter(item => Number(item.stock) <= 0).length;
   const totalProductStock = data.products.reduce((total, item) => total + (Number(item.stock) || 0), 0);
   const pendingPayments = data.payments.filter(payment => payment.status === 'submitted').length;
-  const openOrders = data.orders.filter(order => order.status !== 'Completed').length;
   const paymentOrders = useMemo(() => data.orders.map(order => ({
     ...order,
+    demoStatus: order.status,
+    demoCustomer: order.customer,
+    demoItems: order.items,
     customer: { name: order.customer, phone: '' },
     items: demoOrderItems(order.items),
     status: demoOrderStatus(order.status),
@@ -121,11 +118,6 @@ export default function LocalAdminDemo({ onExit }) {
       const state = stockState(item, true).kind;
       return materialStatus === 'all' || (materialStatus === 'in-stock' ? state === 'good' : state === materialStatus);
     }
-  });
-  const visibleOrders = filterAdminRecords(data.orders, {
-    query: salesSearch,
-    search: order => [order.id, order.customer, order.items, order.paymentMethod, order.status],
-    predicate: order => salesStatus === 'all' || order.status === salesStatus
   });
 
   const openForm = (type, item = {}) => {
@@ -165,8 +157,8 @@ export default function LocalAdminDemo({ onExit }) {
 
   const advanceOrder = (order, nextStatus) => {
     const status = nextStatus
-      ? ({ processing: 'Preparing', ready: 'Ready', completed: 'Completed' })[nextStatus]
-      : orderNext[order.status];
+      ? ({ processing: 'Preparing', ready: 'Ready', completed: 'Completed', cancelled: 'Cancelled' })[nextStatus]
+      : orderNext[order.status] || ({ paid: 'Preparing', processing: 'Ready', ready: 'Completed' })[order.status];
     if (!status) return;
     setData(current => ({ ...current, orders: current.orders.map(row => row.id === order.id ? { ...row, status } : row) }));
     setNotice('Order updated.');
@@ -209,7 +201,7 @@ export default function LocalAdminDemo({ onExit }) {
       onClear={() => { setProductSearch(''); setProductStatus('all'); }}
     />
     <div className="table-scroll"><table className="inventory-table local-demo-table"><thead><tr>{['Product', 'Price', 'Stock level', 'Status', 'Actions'].map(label => <th scope="col" key={label}><T>{label}</T></th>)}</tr></thead><tbody>
-      {visibleProducts.map(item => { const state = stockState(item); return <tr key={item.id}><td><div className="table-product"><span className="table-thumb" aria-hidden="true">{item.name.slice(0, 1)}</span><span><b>{item.name}</b><small>{item.code} · {item.category}</small></span></div></td><td>{priceLabel(item, t)}</td><td>{item.stock ?? <T>Not counted</T>} {item.stockUnit}</td><td><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span><small>{item.enabled ? t('Shown in catalog') : t('Hidden')}</small></td><td><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('product', item)}><T>Edit</T></button><button className="small-button" type="button" onClick={() => toggleProduct(item)}><T>{item.enabled ? 'Hide' : 'Show'}</T></button><button className="small-button danger" type="button" onClick={() => removeItem('product', item)}><T>Remove</T></button></div></td></tr>; })}
+      {visibleProducts.map(item => { const state = stockState(item); return <tr key={item.id}><td data-label={t('Product')}><div className="table-product"><span className="table-thumb" aria-hidden="true">{item.name.slice(0, 1)}</span><span><b>{item.name}</b><small>{item.code} · {item.category}</small></span></div></td><td data-label={t('Price')}>{priceLabel(item, t)}</td><td data-label={t('Stock level')}>{item.stock ?? <T>Not counted</T>} {item.stockUnit}</td><td data-label={t('Status')}><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span><small>{item.enabled ? t('Shown in catalog') : t('Hidden')}</small></td><td data-label={t('Actions')}><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('product', item)}><T>Edit</T></button><button className="small-button" type="button" onClick={() => toggleProduct(item)}><T>{item.enabled ? 'Hide' : 'Show'}</T></button><button className="small-button danger" type="button" onClick={() => removeItem('product', item)}><T>Remove</T></button></div></td></tr>; })}
       {!visibleProducts.length && <tr><td colSpan="5"><T>{data.products.length ? 'No products match your filters.' : 'No products yet'}</T></td></tr>}
     </tbody></table></div>
   </>;
@@ -229,31 +221,38 @@ export default function LocalAdminDemo({ onExit }) {
       onClear={() => { setMaterialSearch(''); setMaterialStatus('all'); }}
     />
     <div className="table-scroll"><table className="inventory-table material-table local-demo-table"><thead><tr>{['Material', 'Category', 'Stock level', 'Supplier', 'Status', 'Actions'].map(label => <th scope="col" key={label}><T>{label}</T></th>)}</tr></thead><tbody>
-      {visibleMaterials.map(item => { const state = stockState(item, true); return <tr key={item.id}><td><b>{item.name}</b></td><td>{item.category || '—'}</td><td>{item.quantity ?? <T>Not counted</T>} {item.unit}</td><td>{item.supplier || '—'}</td><td><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span></td><td><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('material', item)}><T>Edit</T></button><button className="small-button danger" type="button" onClick={() => removeItem('material', item)}><T>Remove</T></button></div></td></tr>; })}
+      {visibleMaterials.map(item => { const state = stockState(item, true); return <tr key={item.id}><td data-label={t('Material')}><b>{item.name}</b></td><td data-label={t('Category')}>{item.category || '—'}</td><td data-label={t('Stock level')}>{item.quantity ?? <T>Not counted</T>} {item.unit}</td><td data-label={t('Supplier')}>{item.supplier || '—'}</td><td data-label={t('Status')}><span className={`status-pill status-${state.kind}`}><T>{state.label}</T></span></td><td data-label={t('Actions')}><div className="table-actions local-demo-actions"><button className="small-button" type="button" onClick={() => openForm('material', item)}><T>Edit</T></button><button className="small-button danger" type="button" onClick={() => removeItem('material', item)}><T>Remove</T></button></div></td></tr>; })}
       {!visibleMaterials.length && <tr><td colSpan="6"><T>{data.materials.length ? 'No materials match your filters.' : 'No materials yet'}</T></td></tr>}
     </tbody></table></div>
   </>;
 
-  const renderSales = () => <>
-    <AdminFilterBar
-      search={salesSearch}
-      onSearchChange={setSalesSearch}
-      searchLabel="Search orders"
-      searchPlaceholder="Search by order, customer, product, or status"
-      filter={salesStatus}
-      onFilterChange={setSalesStatus}
-      filterLabel="Filter orders"
-      filterOptions={salesFilterOptions}
-      resultCount={visibleOrders.length}
-      totalCount={data.orders.length}
-      onClear={() => { setSalesSearch(''); setSalesStatus('all'); }}
-    />
-    {visibleOrders.length ? <div className="local-demo-order-list">{visibleOrders.map(order => <article className="local-demo-list-card" key={order.id}>
-      <div className="local-demo-product-icon" aria-hidden="true">{order.items.slice(0, 1)}</div>
-      <div className="local-demo-list-copy"><strong>{order.items}</strong><small>{order.id} · {order.createdAt || t('Record')}</small><span>{order.customer} · {methodLabel(order.paymentMethod, t)}</span></div>
-      <div className="local-demo-list-end"><strong>{order.totalETB == null ? t('Price not confirmed') : `ETB ${Number(order.totalETB).toLocaleString('en-ET')}`}</strong><span className="status-pill">{t(order.status === 'Paid · sample only' ? 'Paid' : order.status)}</span>{orderNext[order.status] && <button className="small-button" type="button" onClick={() => advanceOrder(order)}><T>Advance order</T></button>}</div>
-    </article>)}</div> : <div className="admin-empty-state"><span className="admin-empty-icon">⌕</span><h3><T>{data.orders.length ? 'No orders match your filters.' : 'No customer orders yet'}</T></h3><p><T>{data.orders.length ? 'Clear the filters to see every order.' : 'New orders will appear here.'}</T></p>{data.orders.length > 0 && <button className="admin-secondary-button" type="button" onClick={() => { setSalesSearch(''); setSalesStatus('all'); }}><T>Clear filters</T></button>}</div>}
-  </>;
+  const saveDemoOrderPayment = (event, order) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const total = form.get('totalETB');
+    setData(current => ({ ...current, orders: current.orders.map(row => row.id === order.id ? {
+      ...row,
+      totalETB: total === '' || total == null ? null : Number(total),
+      paymentInstructions: String(form.get('paymentInstructions') || '')
+    } : row) }));
+    setNotice('Payment details saved.');
+  };
+
+  const renderOrders = () => <AdminOrders
+    orders={paymentOrders}
+    onSavePayment={saveDemoOrderPayment}
+    onReviewPayment={reviewPayment}
+    onAdvanceOrder={advanceOrder}
+    onRefresh={() => setData(readAdminDemoData())}
+    filterOptions={salesFilterOptions}
+    filter={salesStatus}
+    onFilterChange={setSalesStatus}
+    search={salesSearch}
+    onSearchChange={setSalesSearch}
+    filterPredicate={(order, filter) => filter === 'all' || order.demoStatus === filter}
+    searchPredicate={(order, query) => [order.id, order.demoCustomer, order.demoItems, order.paymentMethod, order.demoStatus].join(' ').toLocaleLowerCase().includes(query)}
+    onClearFilters={() => { setSalesSearch(''); setSalesStatus('all'); }}
+  />;
 
   const renderPayments = () => <AdminPayments
     orders={paymentOrders}
@@ -278,28 +277,34 @@ export default function LocalAdminDemo({ onExit }) {
     </div>
   </>;
 
+  const renderProfile = () => <section className="admin-content-section local-demo-profile-section">
+    <div className="admin-section-heading"><div><p className="admin-eyebrow"><T>ACCOUNT</T></p><h2><T>Profile</T></h2><p><T>Manage your workspace and storefront access.</T></p></div></div>
+    <div className="admin-profile-summary"><span className="secure-admin-profile-avatar" aria-hidden="true">S</span><div><strong><T>Staff</T></strong><span><T>Staff workspace</T></span></div><span className="admin-role-pill"><T>Staff</T></span></div>
+    <AdminWorkspaceActions onReset={reset} onExit={exit}/>
+  </section>;
+
   const renderSection = () => {
     if (section === 'dashboard') return renderDashboard();
     if (section === 'products') return <><div className="local-demo-section-heading"><div><h2><T>Products</T></h2><p><T>Product inventory</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('product')}><T>Add product</T></button></div>{renderProductTable()}</>;
     if (section === 'stock') return <><div className="local-demo-section-heading"><div><h2><T>Stock</T></h2><p><T>Product and material counts.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('material')}><T>Add material</T></button></div><section className="local-demo-panel local-stock-panel"><h3><T>Materials inventory</T></h3>{renderMaterialsTable()}</section><section className="local-demo-panel local-stock-panel"><h3><T>Products at a glance</T></h3>{renderProductTable()}</section></>;
-    if (section === 'sales') return <><div className="local-demo-section-heading"><div><h2><T>Sales</T></h2><p><T>Order activity.</T></p></div><span className="demo-summary-pill">{openOrders} <T>open orders</T></span></div>{renderSales()}</>;
+    if (section === 'sales') return renderOrders();
     if (section === 'payments') return renderPayments();
+    if (section === 'staff') return <LocalAdminTeam users={data.staff || []} onChange={staff => setData(current => ({ ...current, staff }))} onNotice={setNotice}/>;
+    if (section === 'profile') return renderProfile();
     if (section === 'telegram') return <Suspense fallback={<div className="loading-state"><T>Loading Telegram bot controls…</T></div>}><AdminTelegram demo demoSettings={data.telegramBot} onDemoSave={telegramBot => setData(current => ({ ...current, telegramBot }))} onResetDemo={reset} onNavigate={key => setSection(key)}/></Suspense>;
     return null;
   };
 
   const activeLabel = section === 'payments' ? 'SALES' : section === 'telegram' ? 'CUSTOMER BOT' : navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
-  const pageTitle = section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Telegram bot management' : 'Welcome back!';
-  const pageSubtitle = section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Customer bot controls' : 'Staff workspace · Abigail Hair Food';
+  const pageTitle = ({ dashboard: 'Welcome back!', sales: 'Order management', products: 'Products', stock: 'Stock', staff: 'Staff management', profile: 'Profile' })[section] || (section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Telegram bot management' : 'Welcome back!');
+  const pageSubtitle = section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Customer bot controls' : section === 'profile' ? 'Account and workspace actions' : section === 'staff' ? 'Team accounts' : 'Staff workspace · Abigail Hair Food';
   return <main className="local-admin-layout">
     <aside className="local-demo-sidebar">
       <div className="local-demo-brand"><span className="local-demo-logo" aria-hidden="true">A</span><span><strong>Abigail Hair Food</strong><small><T>Staff portal</T></small></span></div>
       <div className="local-demo-profile"><span className="local-demo-avatar" aria-hidden="true">S</span><span><strong><T>Staff</T></strong><small><T>Staff workspace</T></small></span></div>
-      <button className="local-demo-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="local-demo-navigation" aria-label={t(menuOpen ? 'Close admin menu' : 'Open admin menu')} onClick={() => setMenuOpen(current => !current)}><span aria-hidden="true">☰</span><T>{menuOpen ? 'Close menu' : 'Open menu'}</T></button>
-      <nav id="local-demo-navigation" className={`local-demo-side-nav${menuOpen ? ' is-open' : ''}`} aria-label={t('Staff management sections')}>
-        {navItems.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => { setForm(null); setSection(key); if (window.matchMedia?.('(max-width: 700px)').matches) setMenuOpen(false); }}><span className="local-demo-nav-icon" aria-hidden="true">{icon}</span><T>{label}</T>{key === 'payments' && pendingPayments > 0 && <span className="local-demo-nav-count">{pendingPayments}</span>}</button>)}
+      <nav id="local-demo-navigation" className="local-demo-side-nav" aria-label={t('Admin sections')}>
+        {navItems.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => { setForm(null); setSection(key); }}><span className="local-demo-nav-icon" aria-hidden="true">{icon}</span><T>{label}</T>{key === 'payments' && pendingPayments > 0 && <span className="local-demo-nav-count">{pendingPayments}</span>}</button>)}
       </nav>
-      <div className="local-demo-sidebar-bottom"><button type="button" onClick={reset}>↻ <T>Reset workspace</T></button><Link to="/"><span aria-hidden="true">⌂</span><T>Storefront</T></Link><button type="button" onClick={exit}>↪ <T>Exit workspace</T></button></div>
     </aside>
     <AdminMobileNav items={mobileNavItems.map(item => ({ ...item, badge: item.section === 'payments' ? pendingPayments : 0 }))} activeSection={section} onNavigate={item => { setForm(null); setSection(item.section); }}/>
     <section className="local-demo-main" aria-labelledby="local-demo-title">

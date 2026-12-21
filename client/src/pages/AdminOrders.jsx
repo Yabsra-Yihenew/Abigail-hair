@@ -13,13 +13,16 @@ const orderStatuses = {
   cancelled: 'Cancelled'
 };
 const money = value => value == null || value === '' ? '—' : `ETB ${Number(value).toLocaleString('en-ET', { maximumFractionDigits: 2 })}`;
-const shortId = order => String(order.id || '').slice(0, 8).toUpperCase();
+const shortId = order => {
+  const id = String(order.id || '').toUpperCase();
+  return id.length <= 12 ? id : id.slice(0, 8);
+};
 const methodName = method => method === 'telebirr' ? 'Telebirr' : method === 'bank' ? 'Bank transfer' : 'Not provided (older receipt)';
 const isAwaiting = order => ['pending_review', 'awaiting_payment', 'payment_submitted'].includes(order.status);
 const isActive = order => ['paid', 'processing', 'ready'].includes(order.status);
 
 function ProofLink({ payment }) {
-  const url = apiUrl(payment.proofUrl);
+  const url = payment.proofUrl ? apiUrl(payment.proofUrl) : payment.proofPath || '';
   return payment.mimeType?.startsWith('image/')
     ? <a className="admin-order-proof-link" href={url} target="_blank" rel="noopener noreferrer"><img src={url} crossOrigin="use-credentials" alt="Customer payment receipt" loading="lazy"/><span><T>Open full-size image</T> ↗</span></a>
     : <a className="admin-order-proof-pdf" href={url} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">PDF</span><T>Open PDF receipt</T> ↗</a>;
@@ -49,7 +52,7 @@ function OrderDetails({ order, onSavePayment, onReviewPayment, onAdvanceOrder })
         <ProofLink payment={payment}/>
         <div className="admin-order-payment-record-info">
           <div className="admin-order-payment-meta"><span className={`admin-status admin-payment-status-${payment.status}`}><T>{payment.status === 'submitted' ? 'Waiting for review' : payment.status === 'approved' ? 'Approved' : 'Rejected'}</T></span><span className={`payment-method-chip method-${payment.paymentMethod || 'unknown'}`}><T>{methodName(payment.paymentMethod)}</T></span></div>
-          <span>{new Date(payment.createdAt).toLocaleString()}</span>
+          <span>{Number.isFinite(new Date(payment.createdAt).getTime()) ? new Date(payment.createdAt).toLocaleString() : payment.createdAt}</span>
           {payment.amountETB != null && <span><T>Customer reported:</T> {money(payment.amountETB)}</span>}
           <small>{payment.originalName} · {(Number(payment.size || 0) / 1024).toFixed(0)} KB</small>
           {payment.rejectionReason && <p className="admin-rejection-note">{payment.rejectionReason}</p>}
@@ -64,10 +67,14 @@ function OrderDetails({ order, onSavePayment, onReviewPayment, onAdvanceOrder })
   </div>;
 }
 
-export default function AdminOrders({ orders, onSavePayment, onReviewPayment, onAdvanceOrder, onRefresh, selectedOrderId }) {
+export default function AdminOrders({ orders, onSavePayment, onReviewPayment, onAdvanceOrder, onRefresh, selectedOrderId, filterOptions: suppliedFilterOptions, filter: controlledFilter, onFilterChange, search: controlledSearch, onSearchChange, filterPredicate, searchPredicate, onClearFilters }) {
   const { t } = useLanguage();
-  const [filter, setFilter] = useState('all');
-  const [search, setSearch] = useState('');
+  const [internalFilter, setInternalFilter] = useState('all');
+  const [internalSearch, setInternalSearch] = useState('');
+  const filter = controlledFilter ?? internalFilter;
+  const search = controlledSearch ?? internalSearch;
+  const updateFilter = onFilterChange || setInternalFilter;
+  const updateSearch = onSearchChange || setInternalSearch;
   const [expandedOrderId, setExpandedOrderId] = useState(selectedOrderId || '');
   const counts = useMemo(() => ({
     all: orders.length,
@@ -75,12 +82,15 @@ export default function AdminOrders({ orders, onSavePayment, onReviewPayment, on
     active: orders.filter(isActive).length,
     completed: orders.filter(order => order.status === 'completed').length
   }), [orders]);
-  const filters = [['all', 'All orders', counts.all], ['attention', 'Needs attention', counts.attention], ['active', 'In progress', counts.active], ['completed', 'Completed', counts.completed]];
+  const filters = suppliedFilterOptions || [['all', 'All orders', counts.all], ['attention', 'Needs attention', counts.attention], ['active', 'In progress', counts.active], ['completed', 'Completed', counts.completed]];
   const query = search.trim().toLocaleLowerCase();
   const visible = orders.filter(order => {
-    const matchesFilter = filter === 'all' || (filter === 'attention' && isAwaiting(order)) || (filter === 'active' && isActive(order)) || (filter === 'completed' && order.status === 'completed');
+    const matchesFilter = filterPredicate
+      ? filterPredicate(order, filter)
+      : filter === 'all' || (filter === 'attention' && isAwaiting(order)) || (filter === 'active' && isActive(order)) || (filter === 'completed' && order.status === 'completed');
     const haystack = [order.id, order.customer?.name, order.customer?.phone, ...(order.items || []).flatMap(item => [item.name, item.code])].join(' ').toLocaleLowerCase();
-    return matchesFilter && (!query || haystack.includes(query));
+    const matchesSearch = searchPredicate ? searchPredicate(order, query) : !query || haystack.includes(query);
+    return matchesFilter && matchesSearch;
   });
 
   return <section className="admin-content-section admin-orders-page">
@@ -90,9 +100,10 @@ export default function AdminOrders({ orders, onSavePayment, onReviewPayment, on
     </div>
     <div className="admin-toolbar">
       <div className="admin-filter-tabs" role="tablist" aria-label={t('Filter customer orders')}>
-        {filters.map(([key, label, count]) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? 'active' : ''} onClick={() => setFilter(key)}><T>{label}</T><span>{count}</span></button>)}
+        {filters.map(([key, label, count]) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? 'active' : ''} onClick={() => updateFilter(key)}><T>{label}</T>{count !== undefined && <span>{count}</span>}</button>)}
       </div>
-      <label className="admin-search-field"><span aria-hidden="true">⌕</span><span className="sr-only"><T>Search orders</T></span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Search by order, customer, or product')}/></label>
+      <label className="admin-search-field"><span aria-hidden="true">⌕</span><span className="sr-only"><T>Search orders</T></span><input type="search" value={search} onChange={event => updateSearch(event.target.value)} placeholder={t('Search by order, customer, or product')}/></label>
+      {onClearFilters && (search || filter !== 'all') && <button className="admin-filter-clear" type="button" onClick={onClearFilters}><T>Clear filters</T></button>}
     </div>
     {!visible.length ? <div className="admin-empty-state"><span className="admin-empty-icon" aria-hidden="true">⌕</span><h3><T>{query ? 'No orders match your search.' : 'No customer orders yet'}</T></h3><p><T>New customer orders will appear here when they are placed.</T></p></div> : <div className="admin-orders-table-wrap">
       <table className="admin-orders-table">
@@ -108,16 +119,17 @@ export default function AdminOrders({ orders, onSavePayment, onReviewPayment, on
 }
 
 function FragmentOrder({ order, expanded, quantity, onToggle, handlers }) {
+  const { t } = useLanguage();
   const label = orderStatuses[order.status] || order.status;
   const date = order.createdAt ? new Date(order.createdAt) : null;
   return <>
     <tr className={`admin-order-row${expanded ? ' is-expanded' : ''}`}>
-      <td><strong>#{shortId(order)}</strong><small>{date && Number.isFinite(date.getTime()) ? date.toLocaleString() : '—'}</small></td>
-      <td><strong>{order.customer?.name || '—'}</strong><a href={`tel:${String(order.customer?.phone || '').replace(/[^+0-9]/g, '')}`}>{order.customer?.phone || '—'}</a></td>
-      <td><span>{quantity} <T>items</T></span><small>{(order.items || []).map(item => item.name).slice(0, 2).join(', ') || '—'}{order.items?.length > 2 ? '…' : ''}</small></td>
-      <td><strong>{money(order.totalETB)}</strong></td>
-      <td><span className={`admin-status admin-status-${order.status}`}><T>{label}</T></span></td>
-      <td><button className="admin-small-button" type="button" aria-expanded={expanded} onClick={onToggle}><T>{expanded ? 'Close' : 'View details'}</T></button></td>
+      <td data-label={t('Order')}><strong>#{shortId(order)}</strong><small>{date && Number.isFinite(date.getTime()) ? date.toLocaleString() : order.createdAt || '—'}</small></td>
+      <td data-label={t('Customer')}><strong>{order.customer?.name || '—'}</strong><a href={`tel:${String(order.customer?.phone || '').replace(/[^+0-9]/g, '')}`}>{order.customer?.phone || '—'}</a></td>
+      <td data-label={t('Items')}><span>{quantity} <T>items</T></span><small>{(order.items || []).map(item => item.name).slice(0, 2).join(', ') || '—'}{order.items?.length > 2 ? '…' : ''}</small></td>
+      <td data-label={t('Total')}><strong>{money(order.totalETB)}</strong></td>
+      <td data-label={t('Status')}><span className={`admin-status admin-status-${order.status}`}><T>{label}</T></span></td>
+      <td data-label={t('Details')}><button className="admin-small-button" type="button" aria-expanded={expanded} onClick={onToggle}><T>{expanded ? 'Close' : 'View details'}</T></button></td>
     </tr>
     {expanded && <tr className="admin-order-detail-row"><td colSpan="6"><OrderDetails order={order} {...handlers}/></td></tr>}
   </>;

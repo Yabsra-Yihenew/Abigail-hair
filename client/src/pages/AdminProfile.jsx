@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { send } from '../lib/api';
 import { T, useLanguage } from '../context/LanguageContext';
 import AdminAccessMatrix from '../components/AdminAccessMatrix';
+import AdminWorkspaceActions from '../components/AdminWorkspaceActions';
 
-export default function AdminProfile({ user, onUpdated, onAuthExpired }) {
+export default function AdminProfile({ user, onUpdated, onAuthExpired, onExit }) {
   const { t } = useLanguage();
   const [form, setForm] = useState({ name: '', username: '', currentPassword: '', newPassword: '' });
   const [saving, setSaving] = useState(false);
@@ -52,5 +53,6 @@ export default function AdminProfile({ user, onUpdated, onAuthExpired }) {
       <p className="muted wide"><T>Leave both password fields blank to keep your current password. New passwords must be at least 12 characters.</T></p>
       <div className="form-actions"><button className="admin-primary-button" type="submit" disabled={saving}><T>{saving ? 'Saving…' : 'Save profile'}</T></button></div>
     </form>
+    <AdminWorkspaceActions onExit={onExit}/>
   </section>;
 }
