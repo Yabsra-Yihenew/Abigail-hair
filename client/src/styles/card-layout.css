@@ -1,0 +1,277 @@
+/* Final storefront card alignment and requested action colors.
+   Loaded after the legacy styles so these rules win at every breakpoint. */
+.shop-page .shop-results .product-grid,
+.guide-page .guide-grid {
+  align-items: stretch;
+  grid-auto-rows: 1fr;
+}
+
+.shop-page .shop-results .product-card,
+.guide-page .guide-card {
+  height: 100%;
+}
+
+/* The supplied product photos are portrait (approximately 4:5). Matching
+   that ratio fills the card width without leaving side gaps or cropping the
+   product label. Fixed-height mobile layouts use cover instead. */
+.shop-page .shop-results .product-art {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 4 / 5;
+}
+.shop-page .shop-results .product-art .product-image-slot > img {
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.guide-page .guide-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.guide-page .guide-card .guide-photo {
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 4 / 5;
+}
+.guide-page .guide-card .guide-photo .product-image-slot,
+.guide-page .guide-card .guide-photo .package-media--single {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  aspect-ratio: auto;
+}
+.guide-page .guide-card .guide-photo img,
+.guide-page .guide-card .photo-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+}
+.guide-page .guide-card .guide-photo img {
+  object-fit: cover;
+  object-position: center 38%;
+  background: #f7f7f4;
+}
+.guide-page .guide-card-copy {
+  min-height: 282px;
+}
+.guide-page .guide-package-card .guide-card-actions {
+  grid-template-columns: 1fr;
+}
+
+/* Package photography is landscape, so fill the same media frame without
+   changing the dimensions of the product and package guide cards. */
+.guide-page .guide-package-photo .package-media--single > img,
+.guide-modal .guide-package-photo .package-media--single > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.guide-modal .guide-package-photo .package-media--single {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  padding: 0;
+}
+.guide-modal .guide-package-photo .package-media--single > img {
+  position: absolute;
+  inset: 0;
+}
+.guide-page .guide-package-photo .package-image-placeholder,
+.guide-modal .guide-package-photo .package-image-placeholder {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.guide-modal .guide-package-photo .package-media--single > img {
+  object-fit: contain;
+}
+
+.guide-package-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 44px 0 20px;
+  padding-top: 28px;
+  border-top: 1px solid #d8d2c5;
+}
+.guide-package-heading h2 {
+  margin: 5px 0 0;
+  font: 500 clamp(30px, 4vw, 44px)/1.15 var(--serif);
+}
+.guide-package-heading h2 em {
+  color: var(--terra);
+  font-weight: 500;
+}
+.guide-package-heading > p {
+  max-width: 390px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+#package-guide-overview {
+  scroll-margin-top: 100px;
+}
+
+/* Package contents open the corresponding product's full usage guide. */
+.guide-package-items {
+  list-style: none;
+  padding-left: 0;
+}
+.guide-package-items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e8eae3;
+}
+.guide-package-items li > strong {
+  flex: 0 0 auto;
+  color: var(--green);
+  font-size: 13px;
+}
+.guide-package-product {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--green);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.guide-package-product > span {
+  flex: 0 0 auto;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.guide-package-product:hover,
+.guide-package-product:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Requested green actions. */
+.home-add-button {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fffefa;
+}
+.home-add-button:hover,
+.home-add-button:focus-visible {
+  border-color: #173b29;
+  background: #173b29;
+  color: #fffefa;
+}
+.guide-modal .guide-detail-actions .guide-tiktok {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fffefa;
+}
+.guide-modal .guide-detail-actions .guide-tiktok:hover,
+.guide-modal .guide-detail-actions .guide-tiktok:focus-visible {
+  border-color: #173b29;
+  background: #173b29;
+  color: #fffefa;
+}
+.guide-modal .guide-detail-actions .guide-tiktok svg {
+  color: currentColor;
+  fill: currentColor;
+}
+
+@media (max-width: 1100px) {
+  .guide-page .guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shop-page .shop-results .product-art,
+  .guide-page .guide-card .guide-photo {
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+    flex-basis: 230px;
+    aspect-ratio: auto;
+  }
+  .shop-page .shop-results .product-art .product-image-slot > img,
+  .guide-page .guide-card .guide-photo img,
+  .guide-page .guide-card .photo-placeholder {
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+  }
+}
+
+@media (max-width: 760px) {
+  .guide-page .guide-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide-package-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 32px;
+    padding-top: 22px;
+  }
+  .guide-package-heading > p {
+    max-width: none;
+  }
+  .shop-page .shop-results .product-art,
+  .guide-page .guide-card .guide-photo {
+    height: 200px;
+    min-height: 200px;
+    max-height: 200px;
+    flex-basis: 200px;
+  }
+  .shop-page .shop-results .product-art .product-image-slot > img,
+  .guide-page .guide-card .guide-photo img,
+  .guide-page .guide-card .photo-placeholder {
+    height: 200px;
+    min-height: 200px;
+    max-height: 200px;
+  }
+}
+
+@media (max-width: 700px) {
+  .guide-page .guide-grid {
+    grid-template-columns: 1fr;
+  }
+  .shop-page .shop-results .product-art,
+  .guide-page .guide-card .guide-photo {
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+    flex-basis: 230px;
+  }
+  .shop-page .shop-results .product-art .product-image-slot > img,
+  .guide-page .guide-card .guide-photo img,
+  .guide-page .guide-card .photo-placeholder {
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
+  }
+}
+
+@media (max-width: 420px) {
+  .guide-package-product {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 2px;
+  }
+}
