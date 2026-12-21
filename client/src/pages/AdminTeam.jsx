@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, send } from '../lib/api';
 import { T } from '../context/LanguageContext';
+import AdminFilterBar from '../components/AdminFilterBar';
+import AdminAccessMatrix from '../components/AdminAccessMatrix';
+import { filterAdminRecords } from '../lib/adminFilters';
 
 const emptyForm = () => ({ name: '', username: '', password: '', enabled: true });
+const userFilterOptions = [['all', 'All accounts'], ['active', 'Active'], ['inactive', 'Inactive'], ['owner', 'Owner'], ['staff', 'Staff']];
 
 export default function AdminTeam({ onAuthExpired }) {
   const [users, setUsers] = useState([]);
@@ -11,6 +15,17 @@ export default function AdminTeam({ onAuthExpired }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [userSearch, setUserSearch] = useState('');
+  const [userStatus, setUserStatus] = useState('all');
+  const visibleUsers = filterAdminRecords(users, {
+    query: userSearch,
+    search: user => [user.name, user.username, user.role],
+    predicate: user => userStatus === 'all'
+      || (userStatus === 'active' && user.enabled !== false)
+      || (userStatus === 'inactive' && user.enabled === false)
+      || user.role === userStatus
+  });
+  const clearUserFilters = () => { setUserSearch(''); setUserStatus('all'); };
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -73,6 +88,20 @@ export default function AdminTeam({ onAuthExpired }) {
   return <section className="admin-content-section admin-team-section">
     <div className="admin-section-heading"><div><p className="admin-eyebrow"><T>OWNER CONTROLS</T></p><h2><T>Staff management</T></h2><p><T>Create individual staff logins, reset a staff password, or deactivate access when a team member leaves.</T></p></div><button className="admin-primary-button" type="button" onClick={openNew}><T>Add staff account</T></button></div>
     <div className="admin-owner-note"><span aria-hidden="true">♙</span><p><strong><T>Owner account protected</T></strong><br/><T>The owner account cannot be removed or changed to a staff role here. Its initial login is provisioned from server configuration; owners can update their own profile. Staff accounts can work in orders, payments, products, guides, and packages, but cannot manage team members or Telegram settings.</T></p></div>
+    <AdminFilterBar
+      search={userSearch}
+      onSearchChange={setUserSearch}
+      searchLabel="Search staff accounts"
+      searchPlaceholder="Search by name, username, or role"
+      filter={userStatus}
+      onFilterChange={setUserStatus}
+      filterLabel="Filter staff accounts"
+      filterOptions={userFilterOptions}
+      resultCount={visibleUsers.length}
+      totalCount={users.length}
+      onClear={clearUserFilters}
+    />
+    <AdminAccessMatrix/>
     <p className={`admin-inline-notice${error ? ' is-error' : notice ? ' is-success' : ''}`} role="status" aria-live="polite">{error || (notice && <T>{notice}</T>)}</p>
     {form && <form className="staff-card form-grid admin-form-card" onSubmit={save}>
       <h3><T>{form.isNew ? 'New staff account' : 'Edit staff account'}</T></h3>
@@ -82,8 +111,8 @@ export default function AdminTeam({ onAuthExpired }) {
       {!form.isNew && <label className="check-label wide"><input type="checkbox" checked={form.enabled !== false} onChange={event => update('enabled', event.target.checked)}/><T>Account can sign in</T></label>}
       <div className="form-actions"><button className="admin-primary-button" type="submit" disabled={saving}><T>{saving ? 'Saving…' : 'Save account'}</T></button><button className="admin-secondary-button" type="button" onClick={() => setForm(null)}><T>Cancel</T></button></div>
     </form>}
-    {loading ? <div className="loading-state"><T>Loading staff accounts…</T></div> : users.length ? <div className="admin-team-list">
-      {users.map(user => <article className={`admin-team-card${user.enabled === false ? ' is-disabled' : ''}`} key={user.id}>
+    {loading ? <div className="loading-state"><T>Loading staff accounts…</T></div> : visibleUsers.length ? <div className="admin-team-list">
+      {visibleUsers.map(user => <article className={`admin-team-card${user.enabled === false ? ' is-disabled' : ''}`} key={user.id}>
         <span className="admin-team-avatar" aria-hidden="true">{String(user.name || user.username || '?').split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()}</span>
         <div className="admin-team-identity"><strong>{user.name || user.username}</strong><span>@{user.username}</span></div>
         <span className={`admin-role-pill role-${user.role}`}><T>{user.role === 'owner' ? 'Owner' : 'Staff'}</T></span>
@@ -94,6 +123,6 @@ export default function AdminTeam({ onAuthExpired }) {
           <button className="admin-secondary-button is-danger" type="button" onClick={() => remove(user)}><T>Remove</T></button>
         </div>}
       </article>)}
-    </div> : <div className="admin-empty-state"><span className="admin-empty-icon">♙</span><h3><T>No staff accounts yet</T></h3><p><T>Add a named staff login for people who help process orders. Do not share the owner password.</T></p><button className="admin-primary-button" type="button" onClick={openNew}><T>Add staff account</T></button></div>}
+    </div> : users.length ? <div className="admin-empty-state"><span className="admin-empty-icon">⌕</span><h3><T>No staff accounts match your filters.</T></h3><p><T>Clear the filters to see every staff account.</T></p><button className="admin-secondary-button" type="button" onClick={clearUserFilters}><T>Clear filters</T></button></div> : <div className="admin-empty-state"><span className="admin-empty-icon">♙</span><h3><T>No staff accounts yet</T></h3><p><T>Add a named staff login for people who help process orders. Do not share the owner password.</T></p><button className="admin-primary-button" type="button" onClick={openNew}><T>Add staff account</T></button></div>}
   </section>;
 }

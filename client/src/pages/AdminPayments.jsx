@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apiUrl } from '../lib/api';
 import { T, useLanguage } from '../context/LanguageContext';
+import AdminFilterBar from '../components/AdminFilterBar';
+import { filterAdminRecords } from '../lib/adminFilters';
 
 const money = (value, language = 'en') => value == null || value === '' ? '—' : `ETB ${Number(value).toLocaleString(language === 'am' ? 'am-ET' : 'en-ET', { maximumFractionDigits: 2 })}`;
 const shortId = order => {
@@ -44,6 +46,7 @@ function dateLabel(value, language = 'en') {
 }
 
 const proofUrl = payment => payment.proofUrl ? apiUrl(payment.proofUrl) : payment.proofPath || '';
+const paymentFilterOptions = [['all', 'All payments'], ['submitted', 'Waiting for review'], ['approved', 'Approved'], ['rejected', 'Rejected']];
 
 function ReceiptThumbnail({ payment, customerName, compact = false }) {
   const url = proofUrl(payment);
@@ -157,13 +160,25 @@ export default function AdminPayments({ orders, pendingPaymentProofs, onReviewPa
   const { t, language } = useLanguage();
   const [selectedPaymentId, setSelectedPaymentId] = useState('');
   const [busyPaymentId, setBusyPaymentId] = useState('');
+  const [paymentSearch, setPaymentSearch] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('all');
   const allPayments = useMemo(() => orders.flatMap(order => (order.payments || []).map(payment => ({ order, payment })))
     .sort((a, b) => new Date(b.payment.createdAt || 0) - new Date(a.payment.createdAt || 0)), [orders]);
-  const pending = allPayments.filter(entry => entry.payment.status === 'submitted');
-  const verified = allPayments.filter(entry => entry.payment.status === 'approved');
-  const rejected = allPayments.filter(entry => entry.payment.status === 'rejected');
+  const visiblePayments = filterAdminRecords(allPayments, {
+    query: paymentSearch,
+    search: ({ order, payment }) => [
+      order.id, order.customer?.name, order.customer?.phone,
+      payment.reference, payment.transactionReference, payment.referenceNumber,
+      payment.paymentMethod, ...(order.items || []).flatMap(item => [item.name, item.code])
+    ],
+    predicate: ({ payment }) => paymentStatus === 'all' || payment.status === paymentStatus
+  });
+  const pending = visiblePayments.filter(entry => entry.payment.status === 'submitted');
+  const verified = visiblePayments.filter(entry => entry.payment.status === 'approved');
+  const rejected = visiblePayments.filter(entry => entry.payment.status === 'rejected');
   const selectedEntry = allPayments.find(entry => entry.payment.id === selectedPaymentId);
-  const count = pendingPaymentProofs ?? pending.length;
+  const count = pendingPaymentProofs ?? allPayments.filter(entry => entry.payment.status === 'submitted').length;
+  const clearPaymentFilters = () => { setPaymentSearch(''); setPaymentStatus('all'); };
   const handleReviewPayment = async (payment, status) => {
     setBusyPaymentId(payment.id);
     try { await onReviewPayment(payment, status); }
@@ -173,10 +188,23 @@ export default function AdminPayments({ orders, pendingPaymentProofs, onReviewPa
   return <>
     <section className="admin-content-section admin-payments-page">
       <div className="admin-payment-how-banner"><span aria-hidden="true">▣</span><div><strong><T>How payment verification works</T></strong><p><T>Customers who pay by bank transfer or Telebirr upload a receipt. Check the expected amount and payment method against the order before approving. Rejecting a proof lets the customer submit a corrected one.</T></p></div></div>
+      <AdminFilterBar
+        search={paymentSearch}
+        onSearchChange={setPaymentSearch}
+        searchLabel="Search payments"
+        searchPlaceholder="Search by order, customer, product, or reference"
+        filter={paymentStatus}
+        onFilterChange={setPaymentStatus}
+        filterLabel="Filter payment status"
+        filterOptions={paymentFilterOptions}
+        resultCount={visiblePayments.length}
+        totalCount={allPayments.length}
+        onClear={clearPaymentFilters}
+      />
 
       <section className="admin-payment-queue-section" aria-labelledby="pending-payments-title">
         <div className="admin-payment-section-title"><h2 id="pending-payments-title"><T>Waiting for verification</T><span>{count}</span></h2><button className="admin-payment-refresh" type="button" onClick={onRefresh} aria-label={t('Refresh payments')}>⟳</button></div>
-        {!pending.length ? <div className="admin-payment-empty"><span aria-hidden="true">✓</span><div><strong><T>No payments waiting for verification.</T></strong><small><T>New payment receipts will appear here.</T></small></div></div> : <div className="admin-payment-pending-grid">
+        {!pending.length ? <div className="admin-payment-empty"><span aria-hidden="true">✓</span><div><strong><T>{paymentSearch || paymentStatus !== 'all' ? 'No payments match your filters.' : 'No payments waiting for verification.'}</T></strong><small><T>{paymentSearch || paymentStatus !== 'all' ? 'Clear the filters to see all payment receipts.' : 'New payment receipts will appear here.'}</T></small></div></div> : <div className="admin-payment-pending-grid">
           {pending.map(({ order, payment }) => {
             const customerName = order.customer?.name || t('Customer');
             const expected = money(order.totalETB, language);

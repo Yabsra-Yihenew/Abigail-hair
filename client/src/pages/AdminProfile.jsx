@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { send } from '../lib/api';
 import { T, useLanguage } from '../context/LanguageContext';
+import AdminAccessMatrix from '../components/AdminAccessMatrix';
 
 export default function AdminProfile({ user, onUpdated, onAuthExpired }) {
   const { t } = useLanguage();
@@ -38,6 +39,7 @@ export default function AdminProfile({ user, onUpdated, onAuthExpired }) {
       <div><strong>{user?.name || user?.username}</strong><span>@{user?.username}</span></div>
       <span className="admin-role-pill"><T>{user?.role === 'owner' ? 'Owner' : 'Staff'}</T></span>
     </div>
+    <AdminAccessMatrix/>
     <p className={`admin-inline-notice${error ? ' is-error' : notice ? ' is-success' : ''}`} role="status" aria-live="polite">{error || (notice && t(notice))}</p>
     <form className="staff-card form-grid admin-form-card" onSubmit={save}>
       <h3><T>Account details</T></h3>
