@@ -4,11 +4,20 @@ import { createAdminDemoData, readAdminDemoData, resetAdminDemoData, writeAdminD
 import AdminPayments from './AdminPayments';
 import { T, useLanguage } from '../context/LanguageContext';
 import AdminFilterBar from '../components/AdminFilterBar';
+import AdminMobileNav from '../components/AdminMobileNav';
 import { filterAdminRecords } from '../lib/adminFilters';
 
 const AdminTelegram = lazy(() => import('./AdminTelegram'));
 const orderNext = { 'Paid · sample only': 'Preparing', Preparing: 'Ready', Ready: 'Completed' };
 const navItems = [['dashboard', 'Dashboard', '▦'], ['products', 'Products', '◇'], ['sales', 'Sales', '↗'], ['stock', 'Stock', '△'], ['payments', 'Payments', '▣'], ['telegram', 'Telegram bot', '➤']];
+const mobileNavItems = [
+  { id: 'dashboard', section: 'dashboard', label: 'Dashboard', icon: '⌂' },
+  { id: 'products', section: 'products', label: 'Products', icon: '◇' },
+  { id: 'sales', section: 'sales', label: 'Orders', icon: '▤' },
+  { id: 'stock', section: 'stock', label: 'Stock', icon: '△' },
+  { id: 'telegram', section: 'telegram', label: 'Bot', icon: '➤' },
+  { id: 'payments', section: 'payments', label: 'Payments', icon: '◉' }
+];
 const productFilterOptions = [['all', 'All products'], ['in-stock', 'In stock'], ['low', 'Low stock'], ['out', 'Out of stock'], ['unknown', 'Not counted'], ['shown', 'Shown'], ['hidden', 'Hidden']];
 const materialFilterOptions = [['all', 'All materials'], ['in-stock', 'In stock'], ['low', 'Low stock'], ['out', 'Out of stock'], ['unknown', 'Not counted']];
 const salesFilterOptions = [['all', 'All orders'], ['Payment submitted', 'Payment submitted'], ['Awaiting payment', 'Awaiting payment'], ['Preparing', 'Preparing'], ['Ready', 'Ready'], ['Completed', 'Completed'], ['Cancelled', 'Cancelled']];
@@ -292,6 +301,7 @@ export default function LocalAdminDemo({ onExit }) {
       </nav>
       <div className="local-demo-sidebar-bottom"><button type="button" onClick={reset}>↻ <T>Reset workspace</T></button><Link to="/"><span aria-hidden="true">⌂</span><T>Storefront</T></Link><button type="button" onClick={exit}>↪ <T>Exit workspace</T></button></div>
     </aside>
+    <AdminMobileNav items={mobileNavItems.map(item => ({ ...item, badge: item.section === 'payments' ? pendingPayments : 0 }))} activeSection={section} onNavigate={item => { setForm(null); setSection(item.section); }}/>
     <section className="local-demo-main" aria-labelledby="local-demo-title">
       <div className="local-demo-notices">
         {storageUnavailable && <div className="notice global-notice error" role="alert"><T>Browser storage is unavailable, so changes may not be saved.</T></div>}

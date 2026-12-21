@@ -9,6 +9,7 @@ import AdminOrders from './AdminOrders';
 import AdminPayments from './AdminPayments';
 import LocalAdminDemo from './LocalAdminDemo';
 import AdminFilterBar from '../components/AdminFilterBar';
+import AdminMobileNav from '../components/AdminMobileNav';
 import { filterAdminRecords } from '../lib/adminFilters';
 
 const AdminProfile = lazy(() => import('./AdminProfile'));
@@ -27,17 +28,23 @@ const price = value => Number(value) > 0 ? `ETB ${Number(value).toLocaleString('
 const catalogPrice = item => Number(item.priceETB) > 0 ? price(item.priceETB) : (item.priceLabel || 'Not set');
 const adminSectionNames = new Set(['dashboard', 'orders', 'payments', 'inventory', 'guides', 'packages', 'channel-posts', 'telegram', 'staff', 'profile']);
 const ownerOnlySections = new Set(['channel-posts', 'telegram', 'staff']);
+function initialAdminRequest() {
+  return window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section') || 'dashboard';
+}
 function initialAdminSection() {
-  const requested = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section') || 'dashboard';
+  const requested = initialAdminRequest();
   const alias = ({ products: 'inventory', stock: 'inventory', posts: 'channel-posts', bot: 'telegram', 'bot-settings': 'telegram', team: 'staff' })[requested] || requested;
   return adminSectionNames.has(alias) ? alias : 'dashboard';
+}
+function initialInventoryMode() {
+  return initialAdminRequest() === 'stock' ? 'materials' : 'products';
 }
 
 function Field({ config, value, onChange }) { const { t } = useLanguage(); const input = config.textarea ? <textarea name={config.key} value={value ?? ''} onChange={event => onChange(config.key, event.target.value)} {...(config.required ? { required: true } : {})} maxLength={config.maxLength} rows="4"/> : <input name={config.key} type={config.type || 'text'} value={value ?? ''} onChange={event => onChange(config.key, event.target.value)} {...(config.required ? { required: true } : {})} maxLength={config.maxLength} min={config.min} step={config.step}/>; return <label className={config.wide ? 'wide' : ''}>{t(config.label)}{input}</label>; }
 
 export default function Admin() {
   const { t, language, setLanguage } = useLanguage(); const { refresh: refreshStore } = useStore(); const navigate = useNavigate();
-  const [config, setConfig] = useState(null), [me, setMe] = useState(null), [section, setSection] = useState(initialAdminSection), [mode, setMode] = useState('products');
+  const [config, setConfig] = useState(null), [me, setMe] = useState(null), [section, setSection] = useState(initialAdminSection), [mode, setMode] = useState(initialInventoryMode);
   const [inventory, setInventory] = useState([]), [materials, setMaterials] = useState([]), [guides, setGuides] = useState([]), [packages, setPackages] = useState([]), [orders, setOrders] = useState([]), [pendingPaymentProofs, setPendingPaymentProofs] = useState(0), [totalOrders, setTotalOrders] = useState(0), [selectedOrderId, setSelectedOrderId] = useState('');
   const [loading, setLoading] = useState(true), [notice, setNotice] = useState(''), [error, setError] = useState(''), [form, setForm] = useState(null), [saving, setSaving] = useState(false), [loginError, setLoginError] = useState('');
   const [login, setLogin] = useState({ username: '', password: '' });
@@ -104,14 +111,14 @@ export default function Admin() {
     } catch (err) { if (err.status === 401) setMe(null); else setError(err.message); }
     finally { setLoading(false); }
   };
-  const selectSection = (key, orderId = '') => {
+  const selectSection = (key, orderId = '', hashKey = key) => {
     setForm(null);
     if (window.matchMedia?.('(max-width: 760px)').matches) setMenuOpen(false);
     setSelectedOrderId(orderId);
     const params = new URLSearchParams(window.location.search);
     params.delete('section');
     const query = params.toString();
-    navigate(`${window.location.pathname}${query ? `?${query}` : ''}#${key}`, { replace: true });
+    navigate(`${window.location.pathname}${query ? `?${query}` : ''}#${hashKey}`, { replace: true });
     load(key);
   };
   useEffect(() => {
@@ -228,6 +235,22 @@ export default function Admin() {
     ] : [{ title: 'Account', items: [['profile', 'Profile', '◉']] }])
   ];
 
+  const mobileNavItems = [
+    { id: 'dashboard', section: 'dashboard', label: 'Dashboard', icon: '⌂' },
+    { id: 'products', section: 'inventory', mode: 'products', label: 'Products', icon: '◇' },
+    { id: 'orders', section: 'orders', label: 'Orders', icon: '▤' },
+    { id: 'stock', section: 'inventory', mode: 'materials', label: 'Stock', icon: '△' },
+    ...(me?.role === 'owner' ? [{ id: 'telegram', section: 'telegram', label: 'Bot', icon: '➤' }] : []),
+    { id: 'payments', section: 'payments', label: 'Payments', icon: '◉', badge: pendingPaymentProofs },
+    { id: 'packages', section: 'packages', label: 'Packages', icon: '▣' },
+    { id: 'guides', section: 'guides', label: 'Guides', icon: '✳' },
+    ...(me?.role === 'owner' ? [
+      { id: 'posts', section: 'channel-posts', label: 'Posts', icon: '✎' },
+      { id: 'staff', section: 'staff', label: 'Staff', icon: '♙' }
+    ] : []),
+    { id: 'profile', section: 'profile', label: 'Profile', icon: '◉' }
+  ];
+
   if (demoMode) return <LocalAdminDemo onExit={exitDemo}/>;
 
   return <main className={`staff-wrap${me ? ' staff-admin-shell' : ''}`}>
@@ -273,6 +296,7 @@ export default function Admin() {
           <button type="button" onClick={signOut}><span aria-hidden="true">⇥</span><T>Sign out</T></button>
         </div>
       </aside>
+      <AdminMobileNav items={mobileNavItems} activeSection={section} activeMode={mode} onNavigate={item => { if (item.mode) setMode(item.mode); selectSection(item.section, '', item.id); }}/>
       <div className="secure-admin-main" id={section}>
         <header className="workspace-heading secure-admin-heading">
           <div><p className="admin-eyebrow"><T>{section === 'payments' ? 'SALES' : 'ABIGAIL HAIR FOOD · SECURE ADMIN'}</T></p><h1 id="page-title"><T>{title}</T></h1></div>
