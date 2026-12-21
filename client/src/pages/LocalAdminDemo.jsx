@@ -7,6 +7,7 @@ import { T, useLanguage } from '../context/LanguageContext';
 import AdminFilterBar from '../components/AdminFilterBar';
 import AdminMobileNav from '../components/AdminMobileNav';
 import AdminWorkspaceActions from '../components/AdminWorkspaceActions';
+import AdminNavToggle from '../components/AdminNavToggle';
 import { filterAdminRecords } from '../lib/adminFilters';
 
 const AdminTelegram = lazy(() => import('./AdminTelegram'));
@@ -70,6 +71,7 @@ export default function LocalAdminDemo({ onExit }) {
   const [form, setForm] = useState(null);
   const [notice, setNotice] = useState('');
   const [storageUnavailable, setStorageUnavailable] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(false);
   const [productSearch, setProductSearch] = useState(''), [productStatus, setProductStatus] = useState('all');
   const [materialSearch, setMaterialSearch] = useState(''), [materialStatus, setMaterialStatus] = useState('all');
   const [salesSearch, setSalesSearch] = useState(''), [salesStatus, setSalesStatus] = useState('all');
@@ -298,12 +300,13 @@ export default function LocalAdminDemo({ onExit }) {
   const activeLabel = section === 'payments' ? 'SALES' : section === 'telegram' ? 'CUSTOMER BOT' : navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
   const pageTitle = ({ dashboard: 'Welcome back!', sales: 'Order management', products: 'Products', stock: 'Stock', staff: 'Staff management', profile: 'Profile' })[section] || (section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Telegram bot management' : 'Welcome back!');
   const pageSubtitle = section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Customer bot controls' : section === 'profile' ? 'Account and workspace actions' : section === 'staff' ? 'Team accounts' : 'Staff workspace · Abigail Hair Food';
-  return <main className="local-admin-layout">
+  return <main className={`local-admin-layout${navCollapsed ? ' is-nav-collapsed' : ''}`}>
     <aside className="local-demo-sidebar">
       <div className="local-demo-brand"><span className="local-demo-logo" aria-hidden="true">A</span><span><strong>Abigail Hair Food</strong><small><T>Staff portal</T></small></span></div>
       <div className="local-demo-profile"><span className="local-demo-avatar" aria-hidden="true">S</span><span><strong><T>Staff</T></strong><small><T>Staff workspace</T></small></span></div>
+      <AdminNavToggle collapsed={navCollapsed} onToggle={() => setNavCollapsed(current => !current)} controls="local-demo-navigation"/>
       <nav id="local-demo-navigation" className="local-demo-side-nav" aria-label={t('Admin sections')}>
-        {navItems.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} onClick={() => { setForm(null); setSection(key); }}><span className="local-demo-nav-icon" aria-hidden="true">{icon}</span><T>{label}</T>{key === 'payments' && pendingPayments > 0 && <span className="local-demo-nav-count">{pendingPayments}</span>}</button>)}
+        {navItems.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} aria-label={t(label)} title={t(label)} onClick={() => { setForm(null); setSection(key); }}><span className="local-demo-nav-icon" aria-hidden="true">{icon}</span><span className="local-demo-nav-label"><T>{label}</T></span>{key === 'payments' && pendingPayments > 0 && <span className="local-demo-nav-count">{pendingPayments}</span>}</button>)}
       </nav>
     </aside>
     <AdminMobileNav items={mobileNavItems.map(item => ({ ...item, badge: item.section === 'payments' ? pendingPayments : 0 }))} activeSection={section} onNavigate={item => { setForm(null); setSection(item.section); }}/>
