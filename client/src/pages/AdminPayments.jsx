@@ -187,12 +187,13 @@ export default function AdminPayments({ orders, pendingPaymentProofs, onReviewPa
 
   return <>
     <section className="admin-content-section admin-payments-page">
+      <div className="admin-section-heading"><div><p className="admin-eyebrow"><T>PAYMENT VERIFICATION</T></p><h2><T>Payments</T></h2><p><T>Review customer receipts, verify payment details, and update order fulfillment.</T></p></div><button className="admin-secondary-button" type="button" onClick={onRefresh}><span aria-hidden="true">⟳</span> <T>Refresh payments</T></button></div>
       <div className="admin-payment-how-banner"><span aria-hidden="true">▣</span><div><strong><T>How payment verification works</T></strong><p><T>Customers who pay by bank transfer or Telebirr upload a receipt. Check the expected amount and payment method against the order before approving. Rejecting a proof lets the customer submit a corrected one.</T></p></div></div>
       <AdminFilterBar
         search={paymentSearch}
         onSearchChange={setPaymentSearch}
         searchLabel="Search payments"
-        searchPlaceholder="Search by order, customer, product, or reference"
+        searchPlaceholder="Search by order, customer, or reference"
         filter={paymentStatus}
         onFilterChange={setPaymentStatus}
         filterLabel="Filter payment status"

@@ -50,7 +50,7 @@ export default function AdminDashboard({ orders, inventory, materials, pendingPa
   const peak = Math.max(...stats.days.map(day => day.amount), 1);
   const greetingText = greeting(new Date().getHours());
 
-  return <section className="admin-dashboard">
+  return <section className="admin-dashboard admin-content-section">
     <div className="admin-welcome-row">
       <div>
         <p className="admin-eyebrow"><T>ABIGAIL HAIR FOOD · STAFF OVERVIEW</T></p>
