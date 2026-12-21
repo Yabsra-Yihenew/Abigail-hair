@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { T, useLanguage } from '../context/LanguageContext';
 import { useStore } from '../context/StoreContext';
-import { Art } from '../components/Products';
+import { Art, PackageImageSlot } from '../components/Products';
 import { FAQ, Question } from '../components/FAQ';
 import { Icon } from '../components/Icons';
 import { FAQ_ITEMS } from '../data/faq';
@@ -12,6 +12,17 @@ function getProductSteps(item) {
   return item.guideSteps?.length
     ? item.guideSteps
     : String(item.instructions || '').split(/\r?\n|\\n+/).map(value => value.trim()).filter(Boolean);
+}
+
+function packageField(pkg, key, language) {
+  return language === 'am' ? pkg[`${key}Am`] || pkg[key] || '' : pkg[key] || '';
+}
+
+function packageItems(pkg, products) {
+  return (pkg.items || []).map(entry => ({
+    entry,
+    product: products.find(product => product.code === entry.code && product.enabled !== false)
+  })).filter(item => item.product);
 }
 
 function TikTokAction({ product, url = tiktokUrls(product)[0] || '', className = '', videoNumber = 0 }) {
@@ -36,35 +47,76 @@ function GuideCard({ item, onViewMore }) {
   </article>;
 }
 
+function PackageGuideArt({ pkg, name }) {
+  return <div className="guide-photo guide-package-photo"><PackageImageSlot pkg={pkg} name={name}/></div>;
+}
+
+function PackageGuideCard({ pkg, products, onViewMore }) {
+  const { language, t } = useLanguage();
+  const name = packageField(pkg, 'name', language);
+  const label = packageField(pkg, 'label', language);
+  const note = packageField(pkg, 'note', language);
+  const items = packageItems(pkg, products);
+  const contents = items.map(({ entry, product }) => `${Math.max(1, Number(entry.quantity) || 1)} × ${t(product.name)}`).join(' · ');
+
+  return <article className="guide-card guide-package-card" id={`guide-package-${pkg.id}`}>
+    <PackageGuideArt pkg={pkg} name={name}/>
+    <div className="guide-card-copy">
+      <p className="product-category"><T>{label || 'Package'}</T></p>
+      <h2><T>{name}</T></h2>
+      <p className="guide-card-description">{contents ? <><T>Included products</T>: {contents}</> : <T>{note || 'Package details are not confirmed yet.'}</T>}</p>
+      <div className="guide-card-actions">
+        <button className="button button-dark guide-view-more" type="button" onClick={onViewMore}><T>View more</T></button>
+      </div>
+    </div>
+  </article>;
+}
+
 export default function Guide() {
-  const { products, loading, error, refresh } = useStore();
-  const { t } = useLanguage();
+  const { products, packages, loading, packagesLoading, error, packagesError, refresh } = useStore();
+  const { language, t } = useLanguage();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const dialog = useRef(null), close = useRef(null);
   const code = params.get('code') || '';
+  const packageId = params.get('package') || '';
   const product = products.find(item => item.code.toUpperCase() === code.toUpperCase());
+  const selectedPackage = packages.find(item => item.id === packageId);
   const productTiktoks = product ? tiktokUrls(product) : [];
+  const selectedPackageName = selectedPackage ? packageField(selectedPackage, 'name', language) : '';
+  const selectedPackageLabel = selectedPackage ? packageField(selectedPackage, 'label', language) : '';
+  const selectedPackageNote = selectedPackage ? packageField(selectedPackage, 'note', language) : '';
+  const selectedPackageItems = selectedPackage ? packageItems(selectedPackage, products) : [];
+  const guideLoading = code ? loading : packagesLoading;
 
   useEffect(() => {
-    if (code && !loading) {
+    if ((code || packageId) && !guideLoading) {
       if (!dialog.current?.open) dialog.current?.showModal();
       close.current?.focus();
     } else if (dialog.current?.open) dialog.current.close();
-  }, [code, loading]);
+  }, [code, packageId, guideLoading]);
 
   const clearCode = () => {
     const next = new URLSearchParams(params);
     next.delete('code');
+    next.delete('package');
     setParams(next, { replace: true });
   };
   const viewMore = item => {
     const next = new URLSearchParams(params);
+    next.delete('package');
     next.set('code', item.code);
+    setParams(next);
+  };
+  const viewPackageMore = pkg => {
+    const next = new URLSearchParams(params);
+    next.delete('code');
+    next.set('package', pkg.id);
     setParams(next);
   };
   const shown = products.filter(item => `${item.name} ${item.code} ${item.category || ''}`.toLowerCase().includes(query.trim().toLowerCase()));
   const steps = product ? getProductSteps(product) : [];
+  const guidePackages = packages.filter(pkg => pkg.enabled !== false && pkg.items?.length);
 
   return <>
     <main className="guide-page">
@@ -83,6 +135,16 @@ export default function Guide() {
       <section id="guide-overview" aria-label={t('Product guides')}>
         <div id="guide-grid" className="guide-grid" aria-live="polite">
           {loading ? <p className="loading-state"><T>Loading product guides…</T></p> : error ? <p className="guide-empty"><T>The guides could not be loaded. Please try again later or contact the shop.</T> <button className="text-link" type="button" onClick={refresh}><T>Try again</T></button></p> : shown.length ? shown.map(item => <GuideCard item={item} key={item.id} onViewMore={() => viewMore(item)}/>) : <p className="guide-empty"><T>No product matched. Try the product name or code, or call 0993934070.</T></p>}
+        </div>
+      </section>
+
+      <section id="package-guide-overview" aria-labelledby="package-guide-title">
+        <div className="guide-package-heading">
+          <div><p className="eyebrow"><T>HAIR-CARE SETS</T></p><h2 id="package-guide-title"><T>How to use</T> <em><T>Packages</T></em></h2></div>
+          <p><T>Open a package to see its included products and usage guides.</T></p>
+        </div>
+        <div id="package-guide-grid" className="guide-grid guide-package-grid" aria-live="polite">
+          {packagesLoading ? <p className="loading-state"><T>Loading packages…</T></p> : packagesError ? <p className="guide-empty"><T>Packages could not be loaded.</T> <button className="text-link" type="button" onClick={refresh}><T>Try again</T></button></p> : guidePackages.length ? guidePackages.map(pkg => <PackageGuideCard pkg={pkg} products={products} key={pkg.id} onViewMore={() => viewPackageMore(pkg)}/>) : <p className="guide-empty"><T>No package guides are currently listed.</T></p>}
         </div>
       </section>
 
@@ -109,10 +171,20 @@ export default function Guide() {
             </div>
             {productTiktoks[0] && <a className="guide-source" href={productTiktoks[0]} target="_blank" rel="noopener noreferrer"><T>Source: Abigail Hair Food on TikTok</T> ↗</a>}
           </div>
-        </article> : code && !loading ? <article className="guide-detail-layout">
+        </article> : selectedPackage ? <article className="guide-detail-layout guide-package-detail">
+          <PackageGuideArt pkg={selectedPackage} name={selectedPackageName}/>
+          <div className="guide-detail-copy">
+            <p className="product-category"><T>Package</T>{selectedPackageLabel && ` · ${selectedPackageLabel}`}</p>
+            <h2 id="guide-modal-title"><T>{selectedPackageName}</T></h2>
+            <h3><T>Included products</T></h3>
+            {selectedPackageItems.length ? <ul className="detail-steps guide-package-items">{selectedPackageItems.map(({ entry, product: includedProduct }) => <li key={entry.code}><strong>{Math.max(1, Number(entry.quantity) || 1)} ×</strong> <button className="guide-package-product" type="button" onClick={() => viewMore(includedProduct)}><T>{includedProduct.name}</T><span><T>View more</T> ↗</span></button></li>)}</ul> : <p><T>No included products are currently listed.</T></p>}
+            <aside className="guide-detail-note"><b><T>Important:</T></b> <T>{selectedPackageNote || 'Follow the directions on each product package and ask the shop if anything is unclear.'}</T> <T>This page does not replace the directions on your product packaging.</T></aside>
+            <div className="guide-detail-actions"><Link className="text-link" to="/contact"><T>Ask the shop a question</T></Link></div>
+          </div>
+        </article> : (code || packageId) && !guideLoading ? <article className="guide-detail-layout">
           <div className="guide-detail-copy">
             <p className="product-category"><T>PRODUCT GUIDE</T></p>
-            <h2><T>We could not find that product.</T></h2>
+            <h2><T>{packageId && !code ? 'We could not find that package.' : 'We could not find that product.'}</T></h2>
             <p><T>Check the product name or catalog code and try again.</T></p>
             <Link className="button button-dark" to="/shop"><T>Shop the products</T></Link>
           </div>

@@ -56,7 +56,7 @@ export function ShopProduct({ product }) {
   return <article className="product-card"><Art product={product} kind="shop"/><div className="product-meta"><span className="product-category"><T>{product.category}</T>{size && ` · ${size}`}</span><h3><T>{product.name}</T></h3><p><T>{product.shortDescription || product.description}</T></p><details className="product-details-disclosure"><summary><T>Full details, ingredients &amp; how to use</T></summary><div className="product-details-copy"><T>{product.description || product.shortDescription}</T></div></details><div className="product-bottom"><strong><T>{price(product)}</T></strong><button type="button" aria-label={`${t('Add')} ${t(product.name)} ${t('to bag')}`} onClick={() => { add(product.code); setNotice(t('Added to bag')); }}><T>Add to bag</T> +</button></div><div className="card-links"><Link to={`/guide?code=${encodeURIComponent(product.code)}`}><T>How to use</T> ↗</Link><Link to="/contact"><T>Ask us</T> ↗</Link></div></div></article>;
 }
 
-function PackageImageSlot({ pkg, name }) {
+export function PackageImageSlot({ pkg, name }) {
   const { t } = useLanguage();
   const [missing, setMissing] = useState(false);
   const src = bundledPackageImage(pkg) || safeImage(pkg.imageUrl);
