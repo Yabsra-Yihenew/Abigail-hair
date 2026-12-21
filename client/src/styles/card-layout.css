@@ -11,18 +11,18 @@
   height: 100%;
 }
 
-/* The supplied product photos are portrait (approximately 4:5). Matching
-   that ratio fills the card width without leaving side gaps or cropping the
-   product label. Fixed-height mobile layouts use cover instead. */
+/* Restore the original fixed-height, contained product photos instead of
+   enlarging the cards with portrait aspect ratios. */
 .shop-page .shop-results .product-art {
   flex: 0 0 auto;
-  height: auto;
-  min-height: 0;
-  aspect-ratio: 4 / 5;
+  height: 230px;
+  min-height: 230px;
+  max-height: 230px;
+  flex-basis: 230px;
+  aspect-ratio: auto;
 }
 .shop-page .shop-results .product-art .product-image-slot > img {
-  object-fit: cover;
-  object-position: center 38%;
+  object-fit: contain;
 }
 
 .guide-page .guide-grid {
@@ -31,10 +31,11 @@
 .guide-page .guide-card .guide-photo {
   flex: 0 0 auto;
   width: 100%;
-  height: auto;
-  min-height: 0;
-  max-height: none;
-  aspect-ratio: 4 / 5;
+  height: 230px;
+  min-height: 230px;
+  max-height: 230px;
+  flex-basis: 230px;
+  aspect-ratio: auto;
 }
 .guide-page .guide-card .guide-photo .product-image-slot,
 .guide-page .guide-card .guide-photo .package-media--single {
@@ -54,9 +55,13 @@
   max-height: none;
 }
 .guide-page .guide-card .guide-photo img {
+  object-fit: contain;
+  object-position: center;
+  background: #f7f7f4;
+}
+.guide-page .guide-package-card .guide-photo img {
   object-fit: cover;
   object-position: center 38%;
-  background: #f7f7f4;
 }
 .guide-page .guide-card-copy {
   min-height: 282px;

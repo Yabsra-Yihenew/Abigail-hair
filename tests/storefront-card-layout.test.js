@@ -8,11 +8,14 @@ const products = read('client/src/components/Products.jsx');
 const main = read('client/src/main.jsx');
 const css = read('client/src/styles/card-layout.css');
 
-test('Shop and How to Use grids use equal rows and fill their card media', () => {
+test('Shop and How to Use grids use equal rows and original contained product media', () => {
   assert.match(css, /\.shop-page \.shop-results \.product-grid,[\s\S]*?\.guide-page \.guide-grid\s*\{[^}]*grid-auto-rows: 1fr/s);
   assert.match(css, /\.guide-page \.guide-grid\s*\{\s*grid-template-columns: repeat\(4, minmax\(0, 1fr\)\);/);
-  assert.match(css, /aspect-ratio: 4 \/ 5/);
-  assert.match(css, /object-fit: cover/);
+  assert.match(css, /height: 230px;/);
+  assert.doesNotMatch(css, /aspect-ratio: 4 \/ 5/);
+  assert.match(css, /\.shop-page \.shop-results \.product-art \.product-image-slot > img\s*\{[^}]*object-fit: contain;/s);
+  assert.match(css, /\.guide-page \.guide-card \.guide-photo img\s*\{[^}]*object-fit: contain;/s);
+  assert.match(css, /\.guide-page \.guide-package-card \.guide-photo img\s*\{[^}]*object-fit: cover;/s);
   assert.match(css, /\.guide-page \.guide-card-copy\s*\{\s*min-height: 282px;/);
 });
 
