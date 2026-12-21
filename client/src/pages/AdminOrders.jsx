@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { apiUrl } from '../lib/api';
 import { T, useLanguage } from '../context/LanguageContext';
+import AdminFilterTabs from '../components/AdminFilterTabs';
 
 const orderStatuses = {
   pending_review: 'Needs review',
@@ -76,18 +77,25 @@ export default function AdminOrders({ orders, onSavePayment, onReviewPayment, on
   const updateFilter = onFilterChange || setInternalFilter;
   const updateSearch = onSearchChange || setInternalSearch;
   const [expandedOrderId, setExpandedOrderId] = useState(selectedOrderId || '');
-  const counts = useMemo(() => ({
-    all: orders.length,
-    attention: orders.filter(isAwaiting).length,
-    active: orders.filter(isActive).length,
-    completed: orders.filter(order => order.status === 'completed').length
-  }), [orders]);
-  const filters = suppliedFilterOptions || [['all', 'All orders', counts.all], ['attention', 'Needs attention', counts.attention], ['active', 'In progress', counts.active], ['completed', 'Completed', counts.completed]];
+  const filters = suppliedFilterOptions || [
+    ['all', 'All orders'],
+    ['payment_submitted', 'Payment submitted'],
+    ['awaiting_payment', 'Awaiting payment'],
+    ['preparing', 'Preparing'],
+    ['ready', 'Ready'],
+    ['completed', 'Completed'],
+    ['cancelled', 'Cancelled']
+  ];
   const query = search.trim().toLocaleLowerCase();
   const visible = orders.filter(order => {
     const matchesFilter = filterPredicate
       ? filterPredicate(order, filter)
-      : filter === 'all' || (filter === 'attention' && isAwaiting(order)) || (filter === 'active' && isActive(order)) || (filter === 'completed' && order.status === 'completed');
+      : filter === 'all'
+        || (filter === 'attention' && isAwaiting(order))
+        || (filter === 'active' && isActive(order))
+        || (filter === 'awaiting_payment' && ['pending_review', 'awaiting_payment'].includes(order.status))
+        || (filter === 'preparing' && ['paid', 'processing'].includes(order.status))
+        || order.status === filter;
     const haystack = [order.id, order.customer?.name, order.customer?.phone, ...(order.items || []).flatMap(item => [item.name, item.code])].join(' ').toLocaleLowerCase();
     const matchesSearch = searchPredicate ? searchPredicate(order, query) : !query || haystack.includes(query);
     return matchesFilter && matchesSearch;
@@ -98,11 +106,9 @@ export default function AdminOrders({ orders, onSavePayment, onReviewPayment, on
       <div><p className="admin-eyebrow"><T>ORDER MANAGEMENT</T></p><h2><T>Orders</T></h2><p><T>Find an order, confirm payment instructions, review its receipts, and update fulfillment.</T></p></div>
       <button className="admin-secondary-button" type="button" onClick={onRefresh}><span aria-hidden="true">⟳</span> <T>Refresh orders</T></button>
     </div>
-    <div className="admin-toolbar">
-      <div className="admin-filter-tabs" role="tablist" aria-label={t('Filter customer orders')}>
-        {filters.map(([key, label, count]) => <button key={key} type="button" role="tab" aria-selected={filter === key} className={filter === key ? 'active' : ''} onClick={() => updateFilter(key)}><T>{label}</T>{count !== undefined && <span>{count}</span>}</button>)}
-      </div>
-      <label className="admin-search-field"><span aria-hidden="true">⌕</span><span className="sr-only"><T>Search orders</T></span><input type="search" value={search} onChange={event => updateSearch(event.target.value)} placeholder={t('Search by order, customer, or product')}/></label>
+    <div className="admin-toolbar admin-filter-bar">
+      <AdminFilterTabs options={filters} value={filter} onChange={updateFilter} label="Filter customer orders"/>
+      <label className="admin-search-field"><span aria-hidden="true">⌕</span><span className="admin-search-label"><T>Search orders</T></span><input type="search" value={search} onChange={event => updateSearch(event.target.value)} placeholder={t('Search by order, customer, or product')} aria-label={t('Search orders')}/></label>
       {onClearFilters && (search || filter !== 'all') && <button className="admin-filter-clear" type="button" onClick={onClearFilters}><T>Clear filters</T></button>}
     </div>
     {!visible.length ? <div className="admin-empty-state"><span className="admin-empty-icon" aria-hidden="true">⌕</span><h3><T>{query ? 'No orders match your search.' : 'No customer orders yet'}</T></h3><p><T>New customer orders will appear here when they are placed.</T></p></div> : <div className="admin-orders-table-wrap">

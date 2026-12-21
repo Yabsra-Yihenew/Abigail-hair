@@ -287,8 +287,8 @@ export default function LocalAdminDemo({ onExit }) {
 
   const renderSection = () => {
     if (section === 'dashboard') return renderDashboard();
-    if (section === 'products') return <><div className="local-demo-section-heading"><div><h2><T>Products</T></h2><p><T>Product inventory</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('product')}><T>Add product</T></button></div>{renderProductTable()}</>;
-    if (section === 'stock') return <><div className="local-demo-section-heading"><div><h2><T>Stock</T></h2><p><T>Product and material counts.</T></p></div><button className="button button-dark" type="button" onClick={() => openForm('material')}><T>Add material</T></button></div><section className="local-demo-panel local-stock-panel"><h3><T>Materials inventory</T></h3>{renderMaterialsTable()}</section><section className="local-demo-panel local-stock-panel"><h3><T>Products at a glance</T></h3>{renderProductTable()}</section></>;
+    if (section === 'products') return <section className="admin-content-section local-demo-products-page"><div className="admin-section-heading"><div><p className="admin-eyebrow"><T>PRODUCT INVENTORY</T></p><h2><T>Products</T></h2><p><T>Product names, prices, and counted stock.</T></p></div><button className="admin-primary-button" type="button" onClick={() => openForm('product')}><T>Add product</T></button></div>{renderProductTable()}</section>;
+    if (section === 'stock') return <section className="admin-content-section local-demo-stock-page"><div className="admin-section-heading"><div><p className="admin-eyebrow"><T>STOCK MANAGEMENT</T></p><h2><T>Stock</T></h2><p><T>Product and material counts.</T></p></div><button className="admin-primary-button" type="button" onClick={() => openForm('material')}><T>Add material</T></button></div><section className="local-demo-panel local-stock-panel"><h3><T>Materials inventory</T></h3>{renderMaterialsTable()}</section><section className="local-demo-panel local-stock-panel"><h3><T>Products at a glance</T></h3>{renderProductTable()}</section></section>;
     if (section === 'sales') return renderOrders();
     if (section === 'payments') return renderPayments();
     if (section === 'staff') return <LocalAdminTeam users={data.staff || []} onChange={staff => setData(current => ({ ...current, staff }))} onNotice={setNotice}/>;
@@ -299,7 +299,7 @@ export default function LocalAdminDemo({ onExit }) {
 
   const activeLabel = section === 'payments' ? 'SALES' : section === 'telegram' ? 'CUSTOMER BOT' : navItems.find(([key]) => key === section)?.[1] || 'Dashboard';
   const pageTitle = ({ dashboard: 'Welcome back!', sales: 'Order management', products: 'Products', stock: 'Stock', staff: 'Staff management', profile: 'Profile' })[section] || (section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Telegram bot management' : 'Welcome back!');
-  const pageSubtitle = section === 'payments' ? 'Payment verification' : section === 'telegram' ? 'Customer bot controls' : section === 'profile' ? 'Account and workspace actions' : section === 'staff' ? 'Team accounts' : 'Staff workspace · Abigail Hair Food';
+  const pageSubtitle = 'Staff workspace · Abigail Hair Food';
   return <main className={`local-admin-layout${navCollapsed ? ' is-nav-collapsed' : ''}`}>
     <aside className="local-demo-sidebar">
       <div className="local-demo-brand"><span className="local-demo-logo" aria-hidden="true">A</span><span><strong>Abigail Hair Food</strong><small><T>Staff portal</T></small></span></div>
