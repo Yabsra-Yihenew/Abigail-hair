@@ -302,9 +302,11 @@ export default function LocalAdminDemo({ onExit }) {
   const pageSubtitle = 'Staff workspace · Abigail Hair Food';
   return <main className={`local-admin-layout${navCollapsed ? ' is-nav-collapsed' : ''}`}>
     <aside className="local-demo-sidebar">
+      <div className="admin-sidebar-top">
       <div className="local-demo-brand"><span className="local-demo-logo" aria-hidden="true">A</span><span><strong>Abigail Hair Food</strong><small><T>Staff portal</T></small></span></div>
-      <div className="local-demo-profile"><span className="local-demo-avatar" aria-hidden="true">S</span><span><strong><T>Staff</T></strong><small><T>Staff workspace</T></small></span></div>
       <AdminNavToggle collapsed={navCollapsed} onToggle={() => setNavCollapsed(current => !current)} controls="local-demo-navigation"/>
+      </div>
+      <div className="local-demo-profile"><span className="local-demo-avatar" aria-hidden="true">S</span><span><strong><T>Staff</T></strong><small><T>Staff workspace</T></small></span></div>
       <nav id="local-demo-navigation" className="local-demo-side-nav" aria-label={t('Admin sections')}>
         {navItems.map(([key, label, icon]) => <button key={key} type="button" className={section === key ? 'active' : ''} aria-current={section === key ? 'page' : undefined} aria-label={t(label)} title={t(label)} onClick={() => { setForm(null); setSection(key); }}><span className="local-demo-nav-icon" aria-hidden="true">{icon}</span><span className="local-demo-nav-label"><T>{label}</T></span>{key === 'payments' && pendingPayments > 0 && <span className="local-demo-nav-count">{pendingPayments}</span>}</button>)}
       </nav>

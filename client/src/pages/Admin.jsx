@@ -276,15 +276,17 @@ export default function Admin() {
       </div>
     </section> : <section className={`workspace secure-admin-workspace${navCollapsed ? ' is-nav-collapsed' : ''}`} id="workspace">
       <aside className="secure-admin-sidebar">
+        <div className="admin-sidebar-top">
         <a className="secure-admin-brand" href="/" aria-label={t('Abigail Hair Food staff workspace')}>
           <span className="secure-admin-brand-mark">A</span>
           <span><strong>Abigail Hair Food</strong><small><T>Staff portal</T></small></span>
         </a>
+        <AdminNavToggle collapsed={navCollapsed} onToggle={() => setNavCollapsed(current => !current)} controls="secure-admin-navigation"/>
+        </div>
         <div className="secure-admin-profile">
           <span className="secure-admin-profile-avatar" aria-hidden="true">{String(me.name || me.username || 'A').split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()}</span>
           <span><strong>{me.name || me.username}</strong><small><T>{me.role === 'owner' ? 'Shop owner' : 'Authorized staff'}</T></small></span>
         </div>
-        <AdminNavToggle collapsed={navCollapsed} onToggle={() => setNavCollapsed(current => !current)} controls="secure-admin-navigation"/>
         <nav id="secure-admin-navigation" className="secure-admin-nav" aria-label={t('Admin sections')}>
           {navGroups.map(group => <div className="secure-admin-nav-group" key={group.title}>
             <span className="secure-admin-nav-heading"><T>{group.title}</T></span>
